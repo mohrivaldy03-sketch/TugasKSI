@@ -9,7 +9,6 @@
     $authMarker = (string) session('auth_marker', '');
 @endphp
 
-<!-- Modal Peringatan Idle Timeout -->
 <div id="ksi-idle-modal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="ksi-idle-modal-title">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
         <div class="flex items-start space-x-3">
@@ -39,7 +38,6 @@
     </div>
 </div>
 
-<!-- Overlay Pengalihan Sesi Berakhir -->
 <div id="ksi-session-ended-overlay" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center space-y-3">
         <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
@@ -52,7 +50,6 @@
     </div>
 </div>
 
-<!-- Form Tersembunyi untuk Idle Auto-Logout -->
 <form id="ksi-idle-logout-form" method="POST" action="{{ route('session.idleLogout') }}" class="hidden">
     @csrf
 </form>

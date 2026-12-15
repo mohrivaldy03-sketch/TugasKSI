@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    
-    <!-- Top Header Admin -->
+
     <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
             <div class="flex items-center space-x-2 text-xs font-bold text-navy-900 uppercase tracking-wider mb-1">
@@ -26,9 +25,8 @@
         </div>
     </div>
 
-    <!-- Tab Navigasi Admin -->
     <div class="flex flex-wrap items-center gap-2 mb-8 border-b border-slate-200 pb-3 text-xs font-bold">
-        <a href="{{ route('admin.index', ['tab' => 'users']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'users']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'users' ? 'bg-primary-600 text-white shadow-md shadow-primary-500/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -36,7 +34,7 @@
             <span>Manajemen Pengguna & Petugas ({{ (int)$overview['total_users'] }})</span>
         </a>
 
-        <a href="{{ route('admin.index', ['tab' => 'categories']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'categories']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'categories' ? 'bg-primary-600 text-white shadow-md shadow-primary-500/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
@@ -45,7 +43,7 @@
             <span>Master Kategori Masalah</span>
         </a>
 
-        <a href="{{ route('admin.index', ['tab' => 'reports']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'reports']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'reports' ? 'bg-primary-600 text-white shadow-md shadow-primary-500/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
@@ -53,7 +51,7 @@
             <span>Audit Seluruh Laporan</span>
         </a>
 
-        <a href="{{ route('admin.index', ['tab' => 'overview']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'overview']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'overview' ? 'bg-primary-600 text-white shadow-md shadow-primary-500/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
@@ -61,7 +59,7 @@
             <span>Ringkasan Statistik</span>
         </a>
 
-        <a href="{{ route('admin.index', ['tab' => 'audit_logs']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'audit_logs']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'audit_logs' ? 'bg-indigo-700 text-white shadow-md shadow-indigo-600/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2.25 2.25 0 002.25-2.25v-6a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25v6A2.25 2.25 0 006 21zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -69,7 +67,7 @@
             <span>Log Audit Identitas ({{ (int)$overview['total_unmask_audits'] }})</span>
         </a>
 
-        <a href="{{ route('admin.index', ['tab' => 'security']) }}" 
+        <a href="{{ route('admin.index', ['tab' => 'security']) }}"
            class="px-4 py-2.5 rounded-xl transition-all inline-flex items-center space-x-2 {{ $tab === 'security' ? 'bg-rose-700 text-white shadow-md shadow-rose-600/20' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-7.5-6H19.5A2.25 2.25 0 0121.75 6v12A2.25 2.25 0 0119.5 20.25H4.5A2.25 2.25 0 012.25 18V6A2.25 2.25 0 014.5 3.75h7.5z" />
@@ -78,20 +76,17 @@
         </a>
     </div>
 
-    <!-- TAB 1: MANAJEMEN PENGGUNA & PETUGAS -->
     @if($tab === 'users')
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- Daftar Pengguna (8 Kolom) -->
+
             <div class="lg:col-span-8 space-y-6">
-                
-                <!-- Filter Toolbar User -->
+
                 <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
                     <form method="GET" action="{{ route('admin.index') }}" class="flex flex-col sm:flex-row gap-3 text-xs">
                         <input type="hidden" name="tab" value="users">
-                        
+
                         <div class="flex-grow">
-                            <input type="text" name="uq" value="{{ request('uq') }}" placeholder="Cari nama, email persis, atau telepon persis..." 
+                            <input type="text" name="uq" value="{{ request('uq') }}" placeholder="Cari nama, email persis, atau telepon persis..."
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 bg-slate-50">
                         </div>
 
@@ -108,7 +103,6 @@
                     </form>
                 </div>
 
-                <!-- Tabel Pengguna -->
                 <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
                     <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
                         <span class="font-bold text-navy-900 uppercase tracking-wider">Daftar Akun Terdaftar ({{ $allUsers->count() }})</span>
@@ -166,7 +160,7 @@
                                         </td>
                                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                             @if($u->id !== Auth::id())
-                                                <!-- Form Ubah Role Cepat -->
+
                                                 <form method="POST" action="{{ route('admin.changeRole', $u->id) }}" class="inline-flex items-center space-x-1">
                                                     @csrf
                                                     <select name="new_role" onchange="this.form.submit()" class="text-[11px] font-medium py-1 px-2 border border-slate-300 rounded-lg bg-white">
@@ -176,7 +170,6 @@
                                                     </select>
                                                 </form>
 
-                                                <!-- Tombol Hapus -->
                                                 <form method="POST" action="{{ route('admin.deleteUser', $u->id) }}" class="inline-block ml-1" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun ini?')">
                                                     @csrf
                                                     <button type="submit" class="p-1 text-slate-400 hover:text-rose-600 transition-colors" title="Hapus Akun">
@@ -198,10 +191,9 @@
 
             </div>
 
-            <!-- Form Tambah Petugas Baru (4 Kolom) -->
             <div class="lg:col-span-4">
                 <div class="bg-white border-2 border-primary-500/30 rounded-2xl p-6 shadow-sm sticky top-28">
-                    
+
                     <div class="flex items-center space-x-2 mb-4 pb-3 border-b border-slate-100">
                         <div class="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -219,25 +211,25 @@
 
                         <div>
                             <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Petugas Resmi</label>
-                            <input type="text" name="name" required placeholder="Contoh: Hendra Wijaya S.T." 
+                            <input type="text" name="name" required placeholder="Contoh: Hendra Wijaya S.T."
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 bg-slate-50">
                         </div>
 
                         <div>
                             <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Alamat Email Dinas/Kerja</label>
-                            <input type="email" name="email" required placeholder="petugas2@lapor.go.id" 
+                            <input type="email" name="email" required placeholder="petugas2@lapor.go.id"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 bg-slate-50">
                         </div>
 
                         <div>
                             <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Nomor Telepon Operasional</label>
-                            <input type="text" name="phone" required placeholder="081299887766" 
+                            <input type="text" name="phone" required placeholder="081299887766"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 bg-slate-50">
                         </div>
 
                         <div>
                             <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kata Sandi Awal</label>
-                            <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter" 
+                            <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
                                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 bg-slate-50">
                         </div>
 
@@ -255,10 +247,9 @@
 
         </div>
 
-    <!-- TAB 2: MANAJEMEN MASTER KATEGORI -->
     @elseif($tab === 'categories')
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
+
             <div class="lg:col-span-8">
                 <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
                     <div class="p-4 bg-slate-50 border-b border-slate-200">
@@ -305,7 +296,6 @@
                 </div>
             </div>
 
-            <!-- Form Tambah Kategori -->
             <div class="lg:col-span-4">
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                     <h3 class="text-sm font-bold text-navy-900 uppercase tracking-wider mb-2">Tambah Kategori Baru</h3>
@@ -335,13 +325,12 @@
 
         </div>
 
-    <!-- TAB 3: AUDIT SELURUH LAPORAN -->
     @elseif($tab === 'reports')
         <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
-            
+
             <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
                 <span class="font-bold text-navy-900 uppercase tracking-wider">Log Audit Pengaduan Masuk ({{ $allReports->count() }})</span>
-                
+
                 <form method="GET" action="{{ route('admin.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                     <input type="hidden" name="tab" value="reports">
                     <input type="text" name="rq" value="{{ request('rq') }}" placeholder="Cari nomor tiket, judul, pelapor..."
@@ -405,7 +394,6 @@
 
         </div>
 
-    <!-- TAB 4: RINGKASAN STATISTIK -->
     @elseif($tab === 'overview')
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div class="p-5 bg-white border border-slate-200 rounded-2xl shadow-xs">
@@ -454,7 +442,6 @@
             </div>
         </div>
 
-    <!-- TAB 5: LOG AUDIT PEMBUKAAN IDENTITAS (SECURITY AUDIT TRAIL) -->
     @elseif($tab === 'audit_logs')
         <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
             <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50">
@@ -537,7 +524,7 @@
                 </div>
             @endif
         </div>
-    <!-- TAB 6: KEAMANAN & LOG AKTIVITAS -->
+
     @elseif($tab === 'security')
         @php
             $summary = array_merge([

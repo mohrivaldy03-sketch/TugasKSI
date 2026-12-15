@@ -9,8 +9,7 @@
 @endphp
 
 <div class="max-w-6xl mx-auto px-4 py-10">
-    
-    <!-- Top Action Breadcrumbs -->
+
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
         <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
             <a href="{{ route('home') }}" class="hover:text-primary-600">Beranda</a>
@@ -33,13 +32,11 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        <!-- Kolom Kiri: Detail Laporan Utama (8 Kolom) -->
+
         <div class="lg:col-span-8 space-y-6">
-            
+
             <div class="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
-                
-                <!-- Status & Tiket Header -->
+
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <span class="text-xs font-mono font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-lg">
                         NOMOR REGISTER: #{{ $report->ticket_number }}
@@ -50,19 +47,16 @@
                     </span>
                 </div>
 
-                <!-- Klasifikasi -->
                 <div class="mb-3">
                     <span class="inline-flex items-center text-xs font-bold px-3 py-1 rounded-md border uppercase tracking-wider {{ $report->category ? $report->category->getBadgeClass() : 'bg-slate-100 text-slate-700 border-slate-200' }}">
                         {{ $report->category->name ?? 'Umum' }}
                     </span>
                 </div>
 
-                <!-- Judul Utama -->
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight leading-snug">
                     {{ $report->title }}
                 </h1>
 
-                <!-- Meta Tanggal & Lokasi Singkat -->
                 <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
                     <div class="flex items-center space-x-2">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -79,7 +73,6 @@
                     </div>
                 </div>
 
-                <!-- Foto Bukti Kondisi Lapangan -->
                 @if(!empty($report->image_url))
                     <div class="mt-6">
                         <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Dokumentasi Bukti Lapangan:</span>
@@ -89,7 +82,6 @@
                     </div>
                 @endif
 
-                <!-- Uraian Kronologi Lengkap -->
                 <div class="mt-6">
                     <span class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Uraian & Kronologi Permasalahan:</span>
                     <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 leading-relaxed whitespace-pre-line">
@@ -97,7 +89,6 @@
                     </div>
                 </div>
 
-                <!-- Titik Lokasi Peta Interaktif -->
                 @if(!empty($report->latitude) && !empty($report->longitude))
                     <div class="mt-6">
                         <div class="flex items-center justify-between mb-2">
@@ -110,7 +101,6 @@
                     </div>
                 @endif
 
-                <!-- Bagian Dukungan Warga (Upvote) -->
                 <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
                         <span class="block text-xs font-bold text-navy-900 uppercase tracking-wider">Tingkat Urgensi Publik</span>
@@ -139,7 +129,6 @@
 
             </div>
 
-            <!-- Panel Tindak Lanjut Khusus Petugas / Administrator -->
             @if($isOfficerOrAdmin)
                 <div class="bg-white border-2 border-primary-500/30 rounded-2xl p-6 shadow-sm">
                     <div class="flex items-center space-x-2 mb-4">
@@ -188,7 +177,6 @@
                 </div>
             @endif
 
-            <!-- Ruang Klarifikasi Lapangan Terlindungi (Masked Two-Way Clarification) -->
             <div id="ruang-klarifikasi" class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
                     <div class="flex items-center space-x-2.5">
@@ -208,7 +196,6 @@
                     </span>
                 </div>
 
-                <!-- Daftar Pesan Klarifikasi -->
                 @if($report->messages->isEmpty())
                     <div class="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center text-xs text-slate-500 space-y-1">
                         <p class="font-medium text-slate-700">Belum ada pertukaran pesan klarifikasi pada laporan ini.</p>
@@ -257,7 +244,6 @@
                     </div>
                 @endif
 
-                <!-- Form Kirim Pesan Klarifikasi -->
                 @auth
                     @php
                         $canChat = (Auth::id() === $report->user_id) || Auth::user()->isOfficer() || Auth::user()->isAdmin();
@@ -305,10 +291,8 @@
 
         </div>
 
-        <!-- Kolom Kanan: Garis Waktu & Info Pelapor (4 Kolom) -->
         <div class="lg:col-span-4 space-y-6">
-            
-            <!-- Box Informasi Pelapor -->
+
             <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
                 <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider mb-3">Informasi Pelapor</h3>
                 <div class="space-y-2 text-xs">
@@ -331,7 +315,7 @@
                         @if($report->is_anonymous)
                             @if(Auth::user()->isAdmin())
                                 @if($report->isUnmasked())
-                                    <!-- Super Admin Audit Log - SUDAH DIBUKA SECARA SAH -->
+
                                     <div id="audit-identitas" class="mt-3 pt-3 border-t border-emerald-300 bg-emerald-50/80 p-3.5 rounded-xl text-[11px] text-emerald-950">
                                         <div class="flex items-center justify-between font-bold text-emerald-900 uppercase tracking-wider mb-2">
                                             <span>Audit Otoritas Super Admin:</span>
@@ -351,7 +335,7 @@
                                         @endif
                                     </div>
                                 @else
-                                    <!-- Super Admin Audit Log - Identitas Belum Dibuka -->
+
                                     <div id="audit-identitas" class="mt-3 pt-3 border-t border-indigo-200 bg-indigo-50/70 p-3.5 rounded-xl text-[11px] text-indigo-950">
                                         <div class="flex items-center justify-between font-bold text-indigo-900 uppercase tracking-wider mb-2">
                                             <span>Audit Otoritas Super Admin:</span>
@@ -365,7 +349,7 @@
                                         <p class="text-[10px] text-indigo-900 mb-2 leading-relaxed">
                                             🔒 Identitas pelapor disamarkan. Pembukaan data hanya diizinkan untuk keperluan investigasi resmi dengan alasan tertulis.
                                         </p>
-                                        
+
                                         <details class="group bg-white rounded-lg border border-indigo-200 overflow-hidden">
                                             <summary class="px-3 py-2 cursor-pointer font-bold text-xs text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center justify-between select-none">
                                                 <span class="flex items-center space-x-1.5">
@@ -398,7 +382,7 @@
                                     </div>
                                 @endif
                             @elseif(Auth::user()->isOfficer())
-                                <!-- Petugas Lapangan Dilarang Membuka Identitas Pelapor Anonim -->
+
                                 <div class="mt-3 pt-3 border-t border-slate-200 bg-slate-100/80 p-3 rounded-xl text-[11px] text-slate-600">
                                     <div class="flex items-center space-x-1.5 font-bold text-slate-700 mb-1">
                                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2.25 2.25 0 002.25-2.25v-6a2.25 2.25 0 00-2.25-2.25H6a2.25 2.25 0 00-2.25 2.25v6A2.25 2.25 0 006 21zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -409,7 +393,7 @@
                             @endif
                         @else
                             @if(Auth::user()->isOfficer() || Auth::user()->isAdmin())
-                                <!-- Laporan Terbuka (Pelapor Tidak Memilih Opsi Anonim) -->
+
                                 <div class="mt-3 pt-3 border-t border-slate-200 bg-blue-50/60 p-3 rounded-xl text-[11px]">
                                     <span class="block font-bold text-primary-700 mb-1 uppercase tracking-wider">Kontak Koordinasi Lapangan:</span>
                                     <div class="text-slate-700">Nama Asli: <strong>{{ $report->user->name }}</strong></div>
@@ -422,10 +406,9 @@
                 </div>
             </div>
 
-            <!-- Garis Waktu Penanganan (Audit Timeline) -->
             <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
                 <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider mb-4">Garis Waktu Penanganan Resmi</h3>
-                
+
                 @if($report->timelines->isEmpty())
                     <p class="text-xs text-slate-500">Belum ada riwayat catatan tindak lanjut.</p>
                 @else
@@ -433,10 +416,9 @@
                         @foreach($report->timelines as $step)
                             @php $sMeta = $step->getStatusMeta(); @endphp
                             <div class="relative pl-6">
-                                <!-- Marker Dot -->
+
                                 <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 border-white bg-primary-600"></span>
 
-                                <!-- Waktu & Status Badge -->
                                 <div class="flex items-center space-x-2 mb-1">
                                     <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border {{ $sMeta['class'] }}">
                                         {{ $sMeta['label'] }}
@@ -447,12 +429,10 @@
                                     {{ $step->created_at->translatedFormat('d F Y, H:i') }} WIB
                                 </div>
 
-                                <!-- Catatan Petugas -->
                                 <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200 leading-relaxed">
                                     {{ $step->notes }}
                                 </p>
 
-                                <!-- Bukti Selesai Foto jika ada -->
                                 @if(!empty($step->proof_image))
                                     <div class="mt-2 rounded-xl border border-slate-200 overflow-hidden">
                                         <span class="block text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-1 border-b border-emerald-100">

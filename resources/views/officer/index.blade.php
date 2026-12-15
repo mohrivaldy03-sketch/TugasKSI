@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    
-    <!-- Top Header Petugas -->
+
     <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
             <div class="flex items-center space-x-2 text-xs font-bold text-primary-600 uppercase tracking-wider mb-1">
@@ -26,31 +25,30 @@
         </div>
     </div>
 
-    <!-- Ringkasan Alur Kerja Petugas (Tab Filter Cards) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        
-        <a href="{{ route('officer.index', ['tab' => 'pending']) }}" 
+
+        <a href="{{ route('officer.index', ['tab' => 'pending']) }}"
            class="p-4 rounded-2xl border transition-all {{ $tab === 'pending' ? 'bg-amber-500 text-white border-amber-600 shadow-md shadow-amber-500/20' : 'bg-white border-slate-200 hover:border-amber-300' }}">
             <span class="block text-xs font-bold uppercase tracking-wider {{ $tab === 'pending' ? 'text-amber-100' : 'text-slate-500' }}">1. Perlu Validasi Masuk</span>
             <span class="mt-2 block text-3xl font-extrabold">{{ (int)$workStats['pending'] }}</span>
             <span class="text-[11px] {{ $tab === 'pending' ? 'text-amber-100' : 'text-amber-700 font-semibold' }}">Menunggu konfirmasi</span>
         </a>
 
-        <a href="{{ route('officer.index', ['tab' => 'in_progress']) }}" 
+        <a href="{{ route('officer.index', ['tab' => 'in_progress']) }}"
            class="p-4 rounded-2xl border transition-all {{ $tab === 'in_progress' ? 'bg-primary-600 text-white border-primary-700 shadow-md shadow-primary-500/20' : 'bg-white border-slate-200 hover:border-primary-300' }}">
             <span class="block text-xs font-bold uppercase tracking-wider {{ $tab === 'in_progress' ? 'text-blue-100' : 'text-slate-500' }}">2. Sedang Dikerjakan</span>
             <span class="mt-2 block text-3xl font-extrabold">{{ (int)$workStats['in_progress'] }}</span>
             <span class="text-[11px] {{ $tab === 'in_progress' ? 'text-blue-100' : 'text-primary-700 font-semibold' }}">Unit lapangan aktif</span>
         </a>
 
-        <a href="{{ route('officer.index', ['tab' => 'resolved']) }}" 
+        <a href="{{ route('officer.index', ['tab' => 'resolved']) }}"
            class="p-4 rounded-2xl border transition-all {{ $tab === 'resolved' ? 'bg-emerald-600 text-white border-emerald-700 shadow-md shadow-emerald-500/20' : 'bg-white border-slate-200 hover:border-emerald-300' }}">
             <span class="block text-xs font-bold uppercase tracking-wider {{ $tab === 'resolved' ? 'text-emerald-100' : 'text-slate-500' }}">3. Tuntas Selesai</span>
             <span class="mt-2 block text-3xl font-extrabold">{{ (int)$workStats['resolved'] }}</span>
             <span class="text-[11px] {{ $tab === 'resolved' ? 'text-emerald-100' : 'text-emerald-700 font-semibold' }}">Telah diperbaiki</span>
         </a>
 
-        <a href="{{ route('officer.index', ['tab' => 'rejected']) }}" 
+        <a href="{{ route('officer.index', ['tab' => 'rejected']) }}"
            class="p-4 rounded-2xl border transition-all {{ $tab === 'rejected' ? 'bg-rose-600 text-white border-rose-700 shadow-md shadow-rose-500/20' : 'bg-white border-slate-200 hover:border-rose-300' }}">
             <span class="block text-xs font-bold uppercase tracking-wider {{ $tab === 'rejected' ? 'text-rose-100' : 'text-slate-500' }}">4. Laporan Ditolak</span>
             <span class="mt-2 block text-3xl font-extrabold">{{ (int)$workStats['rejected'] }}</span>
@@ -59,9 +57,8 @@
 
     </div>
 
-    <!-- Konten Daftar Kerja Petugas -->
     <div class="space-y-6">
-        
+
         @if($items->isEmpty())
             <div class="bg-white border border-slate-200 rounded-2xl p-12 text-center max-w-md mx-auto shadow-xs">
                 <div class="w-12 h-12 rounded-xl bg-blue-50 text-primary-600 mx-auto flex items-center justify-center mb-3">
@@ -76,13 +73,11 @@
             @foreach($items as $rep)
                 @php $meta = $rep->getStatusMeta(); @endphp
                 <div class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:border-primary-300 transition-colors">
-                    
+
                     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-                        
-                        <!-- Info Utama Laporan -->
+
                         <div class="space-y-3 flex-grow">
-                            
-                            <!-- Badges -->
+
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                                     #{{ $rep->ticket_number }}
@@ -96,7 +91,6 @@
                                 </span>
                             </div>
 
-                            <!-- Judul & Lokasi -->
                             <div>
                                 <h3 class="text-lg font-bold text-navy-900 leading-snug">
                                     <a href="{{ route('reports.show', $rep->ticket_number) }}" class="hover:text-primary-600 transition-colors">
@@ -114,12 +108,10 @@
                                 </div>
                             </div>
 
-                            <!-- Uraian Masalah -->
                             <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100">
                                 {{ $rep->description }}
                             </p>
 
-                            <!-- Foto Lapangan jika ada -->
                             @if(!empty($rep->image_url))
                                 <div class="flex items-center space-x-3 pt-1">
                                     <span class="text-xs font-semibold text-slate-500">Foto Bukti Awal:</span>
@@ -132,7 +124,6 @@
                                 </div>
                             @endif
 
-                            <!-- Kontak Pelapor Khusus Petugas (Verifikasi Lapangan) -->
                             @if($rep->is_anonymous)
                                 <div class="p-3 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs flex items-center space-x-3 text-amber-950">
                                     <div class="w-8 h-8 rounded-lg bg-amber-200/80 text-amber-900 flex items-center justify-center flex-shrink-0">
@@ -169,12 +160,11 @@
 
                         </div>
 
-                        <!-- Panel Aksi Cepat Petugas Lapangan -->
                         <div class="lg:w-80 flex-shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                             <span class="block text-xs font-bold text-navy-900 uppercase tracking-wider">Aksi Penanganan Petugas</span>
-                            
+
                             @if($rep->status === 'pending')
-                                <!-- Aksi 1: Terima & Mulai Kerjakan -->
+
                                 <form method="POST" action="{{ route('officer.quickAccept', $rep->id) }}">
                                     @csrf
                                     <button type="submit" class="w-full py-2.5 px-4 bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center space-x-1.5">
@@ -186,21 +176,19 @@
                                 </form>
                             @endif
 
-                            <!-- Form Update Status Mandiri -->
-                            <button type="button" onclick="document.getElementById('modal-update-{{ $rep->id }}').style.display = 'flex'" 
+                            <button type="button" onclick="document.getElementById('modal-update-{{ $rep->id }}').style.display = 'flex'"
                                     class="w-full py-2 px-4 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-xs rounded-xl transition-colors">
                                 Input Catatan / Selesaikan Penanganan
                             </button>
 
-                            <a href="{{ route('reports.show', $rep->ticket_number) }}" 
+                            <a href="{{ route('reports.show', $rep->ticket_number) }}"
                                class="w-full py-2 px-4 bg-transparent hover:text-primary-700 text-slate-600 font-semibold text-xs text-center block transition-colors">
                                 Lihat Berkas & Garis Waktu Lengkap &rarr;
                             </a>
 
-                            <!-- Modal Form Update Eksekusi (Default Hidden via style display:none) -->
                             <div id="modal-update-{{ $rep->id }}" style="display: none;" class="fixed inset-0 z-[9999] bg-black/50 items-center justify-center p-4 backdrop-blur-xs">
                                 <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-                                    
+
                                     <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
                                         <div>
                                             <h4 class="text-sm font-bold text-navy-900">Perbarui Eksekusi Penanganan</h4>

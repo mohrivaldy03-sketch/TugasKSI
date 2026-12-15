@@ -27,7 +27,7 @@ class PortalSystemTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('LAPOR LINGKUNGAN');
-        $response->assertSee('Portal Pengawasan & Penanganan Masalah Lingkungan', false);
+        $response->assertSee('Portal Pengawasan &amp; Penanganan Masalah Lingkungan Hidup', false);
 
         $mapResponse = $this->get('/peta-sebaran');
         $mapResponse->assertStatus(200);

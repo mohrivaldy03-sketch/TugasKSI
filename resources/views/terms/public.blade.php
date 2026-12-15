@@ -5,7 +5,7 @@
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-10 shadow-xs space-y-8">
-        <!-- Header -->
+
         <div class="border-b border-slate-200 pb-6">
             <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-primary-700 text-xs font-bold mb-3">
                 <span>Dokumen Kepatuhan & Tata Kelola Sistem</span>
@@ -20,7 +20,6 @@
             </p>
         </div>
 
-        <!-- Klausul Per Role -->
         <div class="space-y-8">
             @foreach($termsConfig['roles'] as $roleKey => $section)
                 <section class="rounded-2xl border {{ $roleKey === 'admin' ? 'border-slate-800 bg-slate-900 text-slate-100' : ($roleKey === 'officer' ? 'border-blue-200 bg-blue-50/40' : 'border-slate-200 bg-slate-50/70') }} p-5 sm:p-6 space-y-4">
@@ -58,7 +57,6 @@
             @endforeach
         </div>
 
-        <!-- Footer CTA -->
         <div class="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
             <div class="text-slate-500">
                 Lihat juga <a href="{{ route('privacy.show') }}" class="font-bold text-primary-600 hover:underline">Kebijakan Privasi & Perlindungan Data</a>.

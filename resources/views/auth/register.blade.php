@@ -5,8 +5,7 @@
 @section('content')
 <div class="max-w-lg mx-auto px-4 py-12">
     <div class="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
-        
-        <!-- Header Registrasi -->
+
         <div class="text-center mb-6">
             <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary-700 to-primary-500 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-primary-500/20">
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -19,7 +18,6 @@
             </p>
         </div>
 
-        <!-- Form Registrasi -->
         <form method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
             <input type="hidden" name="redirect" value="{{ $redirect }}">
@@ -95,7 +93,7 @@
         </form>
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-600">
-            Sudah memiliki akun terdaftar? 
+            Sudah memiliki akun terdaftar?
             <a href="{{ route('login', ['redirect' => $redirect]) }}" class="font-bold text-primary-600 hover:underline">
                 Masuk di Sini
             </a>

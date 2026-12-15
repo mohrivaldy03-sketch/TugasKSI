@@ -8,11 +8,9 @@
 @endphp
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-white border-2 border-blue-200/90 rounded-2xl p-6 sm:p-8 shadow-md shadow-blue-500/5 relative overflow-hidden">
-        
-        <!-- Top Security Stripe -->
+
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-700"></div>
 
-        <!-- Header Form -->
         <div class="text-center mb-6">
             <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-700 to-cyan-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-blue-600/25">
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -49,7 +47,6 @@
             </div>
         @endif
 
-        <!-- Form Login Petugas -->
         <form method="POST" action="{{ route('officer.login') }}" autocomplete="off" class="space-y-4">
             @csrf
 
@@ -85,7 +82,6 @@
             </button>
         </form>
 
-        <!-- Tautan Balik -->
         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <a href="{{ route('home') }}" class="hover:underline">← Kembali ke Beranda</a>
             <div class="space-x-2">

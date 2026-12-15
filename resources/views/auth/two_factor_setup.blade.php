@@ -5,11 +5,9 @@
 @section('content')
 <div class="max-w-2xl mx-auto px-4 py-12">
     <div class="bg-slate-900 border-2 border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden text-slate-100">
-        
-        <!-- Top Security Stripe -->
+
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-indigo-500 to-primary-500"></div>
 
-        <!-- Header -->
         <div class="text-center mb-6">
             <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -27,8 +25,7 @@
         </div>
 
         <div class="space-y-6">
-            
-            <!-- Langkah 1: Pindai QR Code / Input Kunci -->
+
             <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-5">
                 <div class="flex items-center space-x-2 font-bold text-sm text-indigo-300 mb-3">
                     <span class="w-6 h-6 rounded-full bg-indigo-900 border border-indigo-700 text-indigo-200 text-xs flex items-center justify-center">1</span>
@@ -39,10 +36,10 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center gap-6 justify-center bg-slate-900/90 p-4 rounded-xl border border-slate-700/60">
-                    <!-- QR Code Visual -->
+
                     <div class="p-2 bg-white rounded-xl shadow-md border border-slate-300 flex-shrink-0">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ urlencode($qrCodeUrl) }}" 
-                             alt="QR Code 2FA" 
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ urlencode($qrCodeUrl) }}"
+                             alt="QR Code 2FA"
                              class="w-36 h-36 object-contain"
                              onerror="this.style.display='none'; document.getElementById('qr-fallback').style.display='block';">
                         <div id="qr-fallback" style="display:none;" class="w-36 h-36 flex flex-col items-center justify-center text-center p-2 text-slate-700 text-[10px]">
@@ -50,7 +47,6 @@
                         </div>
                     </div>
 
-                    <!-- Kunci Manual -->
                     <div class="text-xs text-slate-300 space-y-2 flex-1">
                         <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kunci Penyiapan Manual (Secret Key):</span>
                         <div class="p-2.5 bg-slate-950 border border-slate-700 rounded-lg flex items-center justify-between gap-2">
@@ -67,7 +63,6 @@
                 </div>
             </div>
 
-            <!-- Langkah 2: Kode Pemulihan Darurat -->
             <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-5">
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center space-x-2 font-bold text-sm text-amber-300">
@@ -89,7 +84,6 @@
                 </div>
             </div>
 
-            <!-- Langkah 3: Konfirmasi 6 Digit Kode Pertama -->
             <div class="bg-slate-800/90 border-2 border-indigo-500/50 rounded-xl p-5 shadow-lg">
                 <div class="flex items-center space-x-2 font-bold text-sm text-white mb-2">
                     <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">3</span>

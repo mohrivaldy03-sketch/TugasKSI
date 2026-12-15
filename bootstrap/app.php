@@ -15,9 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Percayai proxy lokal (Cloudflare Tunnel / ngrok) agar skema HTTPS
-        // dan host publik terdeteksi benar saat demo.
-        $middleware->trustProxies(at: '*');
+        // Hanya percayai proxy yang berjalan di mesin lokal (Cloudflare Tunnel / ngrok).
+        // Membatasi daftar proxy mencegah pemalsuan header X-Forwarded-* dari luar.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
+        // Header keamanan global untuk seluruh respons (termasuk halaman galat).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
         $middleware->redirectGuestsTo(function (Request $request) {
             if ($request->is('ruang-petugas*')) {

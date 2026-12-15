@@ -9,11 +9,9 @@
 
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-slate-900 border-2 border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden text-slate-100">
-        
-        <!-- Top Security Stripe Crimson Red / Indigo -->
+
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-rose-500 to-indigo-600"></div>
 
-        <!-- Header -->
         <div class="text-center mb-6">
             <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-indigo-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -42,7 +40,6 @@
             </div>
         @endif
 
-        <!-- Form Verifikasi 6 Digit OTP Utama -->
         <div id="otp-section">
             <form method="POST" action="{{ route('admin.2fa.verify') }}" class="space-y-5">
                 @csrf
@@ -81,7 +78,6 @@
             </div>
         </div>
 
-        <!-- Form Pemulihan Darurat (Emergency Recovery Code) -->
         <div id="recovery-section" style="display: none;" class="mt-4 pt-4 border-t border-slate-700 space-y-4">
             <div class="p-3 bg-amber-950/60 border border-amber-800/80 rounded-xl text-xs text-amber-200">
                 <div class="font-bold mb-1 flex items-center space-x-1.5 text-amber-300">
@@ -118,7 +114,6 @@
             </form>
         </div>
 
-        <!-- Tautan Balik ke Login Biasa -->
         <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <a href="{{ route('admin.login') }}" class="hover:text-slate-200 hover:underline">← Masuk dengan Akun Lain</a>
             <span class="text-slate-600">Verifikasi Dua Faktor (2FA)</span>

@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 py-10">
-    
-    <!-- Header Dashboard Warga -->
+
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
             <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
@@ -28,7 +27,6 @@
         </div>
     </div>
 
-    <!-- Ringkasan Statistik Personal -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         <div class="p-5 bg-white border border-slate-200/90 rounded-2xl shadow-xs">
             <span class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Total Laporan Saya</span>
@@ -48,7 +46,6 @@
         </div>
     </div>
 
-    <!-- Tabel / Daftar Laporan -->
     <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
         <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
             <h3 class="text-xs font-bold text-navy-900 uppercase tracking-wider">Daftar Tiket Pengaduan Terdaftar</h3>

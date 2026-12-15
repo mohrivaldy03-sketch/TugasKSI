@@ -8,11 +8,9 @@
 @endphp
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-slate-900 border-2 border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden text-slate-100">
-        
-        <!-- Top Security Stripe Crimson Red / Indigo -->
+
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-rose-500 to-indigo-600"></div>
 
-        <!-- Header Form -->
         <div class="text-center mb-6">
             <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-indigo-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -39,7 +37,6 @@
             </div>
         @endif
 
-        <!-- Form Login Administrator -->
         <form method="POST" action="{{ route('admin.login') }}" autocomplete="off" class="space-y-4">
             @csrf
 
@@ -75,7 +72,6 @@
             </button>
         </form>
 
-        <!-- Tautan Balik -->
         <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <a href="{{ route('home') }}" class="hover:text-slate-200 hover:underline">← Ke Beranda Publik</a>
             <div class="space-x-2">

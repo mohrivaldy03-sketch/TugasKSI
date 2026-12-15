@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    
-    <!-- Top Header -->
+
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
@@ -19,7 +18,6 @@
             </p>
         </div>
 
-        <!-- Filter Map Form -->
         <form method="GET" action="{{ route('map.index') }}" class="flex flex-wrap items-center gap-2">
             <select name="kategori" onchange="this.form.submit()" class="px-3.5 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20">
                 <option value="">Semua Kategori</option>
@@ -46,10 +44,8 @@
         </form>
     </div>
 
-    <!-- Peta Sebaran Utama -->
     <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-xs">
-        
-        <!-- Legenda Status Peta -->
+
         <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-3">
             <div class="flex items-center space-x-4">
                 <span class="font-bold text-navy-900 uppercase tracking-wider text-[11px]">Legenda Titik:</span>
@@ -82,7 +78,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const points = @json($points);
-    
+
     const defaultLat = points.length > 0 ? points[0].lat : -6.2088;
     const defaultLng = points.length > 0 ? points[0].lng : 106.8456;
 

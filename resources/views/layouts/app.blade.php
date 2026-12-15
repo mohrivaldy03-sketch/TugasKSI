@@ -5,63 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Sistem Pengaduan Lingkungan Terpadu') | Portal Lapor Lingkungan</title>
-    
-    <!-- Google Fonts Preconnect & Load -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb', // Royal Blue
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                            950: '#172554',
-                        },
-                        navy: {
-                            800: '#1e293b',
-                            900: '#0f172a',
-                            950: '#090d16',
-                        },
-                        eco: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                        }
-                    },
-                    boxShadow: {
-                        '2xs': '0 1px 1px 0 rgba(0, 0, 0, 0.03)',
-                        'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.08)',
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
-    <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-    <!-- Custom Modern Blue Stylesheet & Inline Bulletproof Style -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
     <style>
@@ -101,7 +50,7 @@
         /* Guaranteed Fallback Hero Section - NEVER BLANK WHITE */
         .hero-banner-section {
             background-color: #07101e !important;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.35) 0%, transparent 45%),
                 radial-gradient(circle at 10% 85%, rgba(5, 150, 105, 0.30) 0%, transparent 45%),
                 linear-gradient(135deg, #060e1b 0%, #0c1f38 35%, #1e3a8a 75%, #047857 100%) !important;
@@ -110,7 +59,7 @@
 
         .bg-grid-pattern {
             background-size: 32px 32px;
-            background-image: 
+            background-image:
                 linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
         }
@@ -145,7 +94,6 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-primary-600 selection:text-white" data-authenticated="{{ auth()->check() ? '1' : '0' }}">
 
-    <!-- Top Gov Bar Modern Blue -->
     <div class="bg-slate-900 text-slate-300 text-xs border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between">
             <div class="flex items-center space-x-2.5 min-w-0">
@@ -169,12 +117,10 @@
         </div>
     </div>
 
-    <!-- Main Navigation Header (Higher Z-Index above Leaflet Controls) -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-[1050] shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
-                
-                <!-- Logo & Brand Title -->
+
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
                     <a href="{{ route('home') }}" class="flex items-center space-x-2 sm:space-x-3 group min-w-0">
                         <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-gradient-to-tr from-primary-700 to-primary-500 text-white flex items-center justify-center shadow-md shadow-primary-500/20 group-hover:from-primary-800 group-hover:to-primary-600 transition-all">
@@ -193,7 +139,6 @@
                     </a>
                 </div>
 
-                <!-- Nav Menu Links Berdasarkan Role -->
                 <nav class="hidden lg:flex items-center space-x-1">
                     <a href="{{ route('home') }}" class="px-3.5 py-2 text-sm font-medium {{ request()->routeIs('home') ? 'text-primary-600 bg-primary-50/70' : 'text-slate-700 hover:text-primary-600 hover:bg-primary-50/50' }} rounded-lg transition-colors">
                         Beranda
@@ -203,14 +148,13 @@
                     </a>
 
                     @auth
-                        <!-- Menu Warga -->
+
                         @if(Auth::user()->isCitizen())
                             <a href="{{ route('reports.my') }}" class="px-3.5 py-2 text-sm font-medium {{ request()->routeIs('reports.my') ? 'text-primary-600 bg-primary-50/70' : 'text-slate-700 hover:text-primary-600 hover:bg-primary-50/50' }} rounded-lg transition-colors">
                                 Laporan Saya
                             </a>
                         @endif
 
-                        <!-- Menu Petugas Lapangan -->
                         @if(Auth::user()->isOfficer() || Auth::user()->isAdmin())
                             <a href="{{ route('officer.index') }}" class="px-3.5 py-2 text-sm font-semibold {{ request()->routeIs('officer.*') ? 'text-blue-800 bg-blue-100' : 'text-blue-700 bg-blue-50 hover:bg-blue-100' }} border border-blue-200 rounded-lg transition-colors inline-flex items-center space-x-1.5">
                                 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -220,7 +164,6 @@
                             </a>
                         @endif
 
-                        <!-- Menu Administrator -->
                         @if(Auth::user()->isAdmin())
                             <a href="{{ route('admin.index') }}" class="px-3.5 py-2 text-sm font-semibold text-white {{ request()->routeIs('admin.*') ? 'bg-primary-700' : 'bg-navy-900 hover:bg-navy-950' }} rounded-lg shadow-xs transition-colors inline-flex items-center space-x-1.5">
                                 <svg class="w-4 h-4 text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -232,7 +175,6 @@
                     @endauth
                 </nav>
 
-                <!-- Action & User Auth Buttons -->
                 <div class="flex items-center space-x-1.5 sm:space-x-3">
                     @auth
                         <div class="hidden sm:flex flex-col text-right">
@@ -271,7 +213,6 @@
                         </a>
                     @endauth
 
-                    <!-- Tombol Menu Mobile -->
                     <button id="mobile-menu-button" type="button"
                             class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-primary-600 hover:bg-slate-100 transition-colors"
                             aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
@@ -287,7 +228,6 @@
             </div>
         </div>
 
-        <!-- Navigasi Mobile -->
         <div id="mobile-menu" class="lg:hidden hidden border-t border-slate-200 bg-white shadow-lg">
             <div class="px-4 sm:px-6 py-3 space-y-1 max-h-[calc(100vh-7rem)] overflow-y-auto">
                 <a href="{{ route('home') }}" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-semibold {{ request()->routeIs('home') ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50' }}">
@@ -354,7 +294,6 @@
         </div>
     </header>
 
-    <!-- Flash Message Notification -->
     @if(session('success'))
         <div class="border-b bg-emerald-50 border-emerald-200 text-emerald-900 py-3 px-4 shadow-2xs">
             <div class="max-w-7xl mx-auto flex items-center justify-between text-sm">
@@ -428,17 +367,14 @@
         </div>
     @endif
 
-    <!-- Main Content Area -->
     <main class="flex-grow">
         @yield('content')
     </main>
 
-    <!-- Institutional Footer Modern Slate-Navy -->
     <footer class="bg-slate-900 text-slate-400 text-sm mt-20 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                
-                <!-- Col 1: Instansi & Dasar Hukum -->
+
                 <div class="md:col-span-2 space-y-4">
                     <div class="flex items-center space-x-3">
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-700 to-primary-500 text-white flex items-center justify-center shadow-md shadow-primary-500/20">
@@ -460,7 +396,6 @@
                     </div>
                 </div>
 
-                <!-- Col 2: Tautan Layanan & Akses Sistem -->
                 <div>
                     <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3">Layanan Pengaduan</h4>
                     <ul class="space-y-2 text-xs">
@@ -476,7 +411,6 @@
                     </ul>
                 </div>
 
-                <!-- Col 3: Posko & Kontak Resmi -->
                 <div>
                     <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider mb-3">Posko Respons Lapangan</h4>
                     <ul class="space-y-2 text-xs text-slate-400">
@@ -501,7 +435,6 @@
 
             </div>
 
-            <!-- Bottom Sub-Footer -->
             <div class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400">
                 <p>© 2026 Sistem Pengaduan Lingkungan Terpadu. Seluruh hak cipta dilindungi undang-undang.</p>
                 <div class="flex items-center space-x-4 mt-3 sm:mt-0 text-[11px]">

@@ -4,8 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-10">
-    
-    <!-- Header Formulir -->
+
     <div class="mb-8 border-b border-slate-200 pb-5">
         <div class="flex items-center space-x-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
             <a href="{{ route('home') }}" class="hover:text-primary-600">Beranda</a>
@@ -18,14 +17,12 @@
         </p>
     </div>
 
-    <!-- Formulir Utama -->
     <div class="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
         <form method="POST" action="{{ route('reports.store') }}" enctype="multipart/form-data" class="space-y-6">
             @csrf
             <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', '-6.20880000') }}">
             <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude', '106.84560000') }}">
 
-            <!-- Profil Pelapor (Readonly Box) -->
             <div class="p-4 bg-primary-50/60 border border-primary-100 rounded-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
                 <div>
                     <span class="block text-primary-700 font-bold uppercase tracking-wider text-[10px]">Identitas Penanggung Jawab Laporan:</span>
@@ -37,7 +34,6 @@
                 </div>
             </div>
 
-            <!-- Judul Pengaduan -->
             <div>
                 <label for="title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Judul Pengaduan <span class="text-rose-600">*</span>
@@ -49,7 +45,6 @@
                 <span class="block text-[11px] text-slate-500 mt-1">Gunakan judul ringkas yang mencerminkan inti permasalahan.</span>
             </div>
 
-            <!-- Kategori Masalah -->
             <div>
                 <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Klasifikasi Kategori Lingkungan <span class="text-rose-600">*</span>
@@ -65,7 +60,6 @@
                 </select>
             </div>
 
-            <!-- Alamat & Lokasi -->
             <div>
                 <label for="address" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Alamat Lengkap / Patokan Lokasi <span class="text-rose-600">*</span>
@@ -76,7 +70,6 @@
                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 bg-slate-50 placeholder-slate-400 transition-all">
             </div>
 
-            <!-- Peta Pinpoint Lokasi Interaktif -->
             <div>
                 <div class="flex items-center justify-between mb-1.5">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -99,7 +92,6 @@
                 </div>
             </div>
 
-            <!-- Uraian Deskripsi Masalah -->
             <div>
                 <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Uraian Deskripsi & Kronologi Masalah <span class="text-rose-600">*</span>
@@ -109,7 +101,6 @@
                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 bg-slate-50 placeholder-slate-400 transition-all">{{ old('description') }}</textarea>
             </div>
 
-            <!-- Unggah Foto Bukti Dokumentasi -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Unggah Berkas Foto Bukti Kondisi Lapangan (Opsional)
@@ -123,7 +114,7 @@
                         <p class="text-xs font-semibold text-slate-700">Pilih berkas foto atau seret dan lepas gambar ke sini</p>
                         <p class="text-[11px] text-slate-500">Maksimal 5 MB (Format: JPG, PNG, atau WebP)</p>
                     </div>
-                    <!-- Preview Container -->
+
                     <div id="image-preview-container" class="hidden mt-3">
                         <img id="image-preview" src="#" alt="Pratinjau Foto" class="max-h-48 mx-auto rounded-xl border border-slate-300 shadow-xs">
                         <button type="button" onclick="clearImage()" class="mt-2 text-xs text-rose-600 font-semibold hover:underline">Hapus Foto Terpilih</button>
@@ -131,7 +122,6 @@
                 </div>
             </div>
 
-            <!-- Pengaturan Privasi & Keamanan Pelapor -->
             <div class="p-4 bg-blue-50/60 border border-blue-200/90 rounded-xl space-y-3">
                 <div class="flex items-start space-x-3">
                     <input type="checkbox" id="is_anonymous" name="is_anonymous" value="1" {{ old('is_anonymous') ? 'checked' : '' }}
@@ -157,7 +147,6 @@
                 </div>
             </div>
 
-            <!-- Tombol Submit -->
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
                 <a href="{{ route('home') }}" class="px-5 py-2.5 text-xs font-semibold text-slate-700 hover:text-navy-900 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
                     Batal
