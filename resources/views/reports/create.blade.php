@@ -163,7 +163,7 @@
 @endsection
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce }}">
 let map, marker;
 
 document.addEventListener('DOMContentLoaded', function() {

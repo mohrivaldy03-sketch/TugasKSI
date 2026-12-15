@@ -99,7 +99,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce }}">
 let remainingSeconds = {{ $effectiveLockout }};
 const timerEl = document.getElementById('countdown-timer');
 const btnTimerEl = document.getElementById('btn-timer');

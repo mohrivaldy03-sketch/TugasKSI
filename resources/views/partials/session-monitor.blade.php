@@ -54,7 +54,7 @@
     @csrf
 </form>
 
-<script>
+<script nonce="{{ $cspNonce }}">
 (function () {
     const IDLE_TIMEOUT_MS = {{ $idleTimeoutSeconds * 1000 }};
     const WARNING_WINDOW_MS = {{ $idleWarningSeconds * 1000 }};

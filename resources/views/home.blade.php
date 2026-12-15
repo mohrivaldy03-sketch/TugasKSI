@@ -269,7 +269,7 @@
 
 @push('scripts')
 @if(!empty($mapPoints))
-<script>
+<script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function() {
     const mapElement = document.getElementById('mini-map');
     if (!mapElement) return;

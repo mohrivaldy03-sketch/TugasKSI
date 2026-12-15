@@ -9,11 +9,11 @@
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
-    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
+    <script nonce="{{ $cspNonce }}" src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
-    <style>
+    <style nonce="{{ $cspNonce }}">
         :root {
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
@@ -448,7 +448,7 @@
         </div>
     </footer>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         (function () {
             const pendingKey = 'ksi_pending_login';
             const kickedKey = 'ksi_kicked';
@@ -537,7 +537,7 @@
         })();
     </script>
 
-    <script>
+    <script nonce="{{ $cspNonce }}">
         document.addEventListener('DOMContentLoaded', function () {
             const menuButton = document.getElementById('mobile-menu-button');
             const mobileMenu = document.getElementById('mobile-menu');

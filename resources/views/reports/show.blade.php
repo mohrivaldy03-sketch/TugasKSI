@@ -466,7 +466,7 @@
 
 @push('scripts')
 @if(!empty($report->latitude) && !empty($report->longitude))
-<script>
+<script nonce="{{ $cspNonce }}">
 document.addEventListener('DOMContentLoaded', function() {
     const lat = {{ $report->latitude }};
     const lng = {{ $report->longitude }};

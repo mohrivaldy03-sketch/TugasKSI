@@ -122,7 +122,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce }}">
 function toggleRecoverySection() {
     const otpSection = document.getElementById('otp-section');
     const recSection = document.getElementById('recovery-section');

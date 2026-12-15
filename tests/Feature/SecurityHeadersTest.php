@@ -32,6 +32,16 @@ class SecurityHeadersTest extends TestCase
             (string) $response->headers->get('Content-Security-Policy')
         );
         $this->assertFalse($response->headers->has('X-Powered-By'));
+
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+        $this->assertDoesNotMatchRegularExpression("/script-src\\s[^;]*'unsafe-inline'/", $csp);
+        $this->assertDoesNotMatchRegularExpression("/style-src\\s[^;]*'unsafe-inline'/", $csp);
+        $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-([^']+)'/", $csp);
+        $this->assertMatchesRegularExpression("/style-src 'self' 'nonce-([^']+)'/", $csp);
+
+        preg_match("/script-src 'self' 'nonce-([^']+)'/", $csp, $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+        $this->assertStringContainsString('nonce="'.$matches[1].'"', (string) $response->getContent());
     }
 
     public function test_cookies_only_contain_httponly_session_cookie(): void

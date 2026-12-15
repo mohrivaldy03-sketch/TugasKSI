@@ -123,7 +123,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce }}">
 function copySecretKey() {
     const text = document.getElementById('secret-key-text').innerText.trim();
     navigator.clipboard.writeText(text).then(() => {
