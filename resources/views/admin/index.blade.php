@@ -582,7 +582,7 @@
                                 <span>Keamanan & Log Aktivitas</span>
                             </h3>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Log peristiwa autentikasi, sesi, 2FA, persetujuan S&K, dan pembukaan identitas. Retensi otomatis 30 hari.
+                                Log peristiwa autentikasi, OTP Email, sesi, 2FA, persetujuan S&K, dan pembukaan identitas. Retensi otomatis 30 hari.
                             </p>
                         </div>
                         <span class="text-xs font-mono font-bold bg-rose-100 text-rose-800 px-3 py-1 rounded-full border border-rose-200">

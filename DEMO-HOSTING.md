@@ -86,6 +86,38 @@ tools\cloudflared.exe --version
 
 ---
 
+## Keamanan Captcha (Cloudflare Turnstile)
+
+Form login Warga, login Petugas, login Admin, pendaftaran, dan buat laporan
+dilindungi Cloudflare Turnstile yang diverifikasi di server.
+
+1. Buat widget di dashboard Cloudflare Turnstile, lalu salin **Site Key** dan
+   **Secret Key** ke `.env`:
+   ```
+   TURNSTILE_ENABLED=true
+   TURNSTILE_SITE_KEY=...
+   TURNSTILE_SECRET_KEY=...
+   ```
+2. Tambahkan hostname yang dipakai (misalnya `localhost` dan domain/tunnel)
+   pada pengaturan widget di dashboard Cloudflare.
+3. Jika tidak sempat menyiapkan kunci saat demo, gunakan kunci uji resmi
+   Cloudflare (selalu lolos):
+   ```
+   TURNSTILE_SITE_KEY=1x00000000000000000000AA
+   TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+   ```
+   atau set `TURNSTILE_BYPASS=true` di `.env` (hanya berlaku di luar production).
+4. Setelah mengubah `.env`, jalankan:
+   ```
+   php artisan config:clear
+   ```
+
+> Catatan: alamat `*.trycloudflare.com` berubah setiap kali tunnel dijalankan,
+> sehingga lebih praktis memakai kunci uji atau `TURNSTILE_BYPASS=true` untuk
+> demo. Pada deployment permanen, gunakan kunci asli dan daftarkan hostname-nya.
+
+---
+
 ## Catatan keamanan
 
 - Saat tunnel aktif, web **bisa diakses publik**. Jangan biarkan `APP_DEBUG=true`.

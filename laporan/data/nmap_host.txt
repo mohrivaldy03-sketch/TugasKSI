@@ -1,0 +1,48 @@
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-15 06:35 -0500
+Nmap scan report for 10.0.2.2
+Host is up (0.00067s latency).
+
+PORT     STATE SERVICE VERSION
+8000/tcp open  http    (PHP 8.4.28)
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+MAC Address: 52:54:00:12:35:00 (QEMU virtual NIC)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 21.79 seconds
+e\r\nX-Pow
+SF:ered-By:\x20PHP/8\.4\.28\r\nContent-Type:\x20text/html;\x20charset=utf-
+SF:8\r\nCache-Control:\x20private,\x20must-revalidate\r\nDate:\x20Tue,\x20
+SF:15\x20Dec\x202026\x2011:31:54\x20GMT\r\npragma:\x20no-cache\r\nexpires:
+SF:\x20-1\r\nSet-Cookie:\x20XSRF-TOKEN=eyJpdiI6InlkQ2xQN3JlUnpjbmRiT2JaMG4
+SF:2RWc9PSIsInZhbHVlIjoidXl4OVIwcGlOQW9zYWRXWmh6eWI5UWlqSENzSUtvSGJpd2htQn
+SF:grZVgwSHJCa3o2Uk5LNW5DTmtRVGVNOHN1WXJtTEltaG9sYmxuZy9uZlBBM1pGRHBxVEZuQ
+SF:lVRS1c5S0E4ZHlENU52MGNoYUl6R1JOdDVuT3phd0h4K01pMEkiLCJtYWMiOiJhZWNiM2I5
+SF:Y2M1MTQ1ZmUzN2RhZGEzOGVlYTMwYWI3NTI0YzM5YTVkOTNkYTI0ZjNjNzc5ZTk0MjNmNzY
+SF:wMGQxIiwidGFnIjoiIn0%3D;\x20expires=Tue,\x2015\x20Dec\x202026\x2013:31:
+SF:54\x20GMT;\x20Max-Age=7200;\x20path=/;\x20samesite=lax\r\nSet-Cookie:\x
+SF:20lapor_lingkungan_session=eyJpdiI6Im1EUk1HY1pzalRZQXhHanYwa2FEaFE9PSIs
+SF:InZhbHVlIjoiUzJuZFFJTVJNYVVFWkp2SVlmVjlKaFpDRGtWL0JvKzBDWnBPMkdyVWxMOGd
+SF:mUXhDbHcyUWZ2VGpZOC9tblZnampKZXZxZ3dES0N1eXRFZlZuRDA3MndNN1hLQ3lqK2ZpN2
+SF:VhMVVFRUlkVmdiRHQxSVVGU0")%r(FourOhFourRequest,1AA0,"HTTP/1\.0\x20404\x
+SF:20Not\x20Found\r\nConnection:\x20close\r\nX-Powered-By:\x20PHP/8\.4\.28
+SF:\r\nCache-Control:\x20no-cache,\x20private\r\ndate:\x20Tue,\x2015\x20De
+SF:c\x202026\x2011:31:54\x20GMT\r\nContent-Type:\x20text/html;\x20charset=
+SF:utf-8\r\npragma:\x20no-cache\r\nexpires:\x20-1\r\n\r\n<!DOCTYPE\x20html
+SF:>\n<html\x20lang=\"en\">\n\x20\x20\x20\x20<head>\n\x20\x20\x20\x20\x20\
+SF:x20\x20\x20<meta\x20charset=\"utf-8\">\n\x20\x20\x20\x20\x20\x20\x20\x2
+SF:0<meta\x20name=\"viewport\"\x20content=\"width=device-width,\x20initial
+SF:-scale=1\">\n\n\x20\x20\x20\x20\x20\x20\x20\x20<title>Not\x20Found</tit
+SF:le>\n\n\x20\x20\x20\x20\x20\x20\x20\x20<style>\n\x20\x20\x20\x20\x20\x2
+SF:0\x20\x20\x20\x20\x20\x20/\*!\x20normalize\.css\x20v8\.0\.1\x20\|\x20MI
+SF:T\x20License\x20\|\x20github\.com/necolas/normalize\.css\x20\*/html{lin
+SF:e-height:1\.15;-webkit-text-size-adjust:100%}body{margin:0}a{background
+SF:-color:transparent}code{font-family:monospace,monospace;font-size:1em}\
+SF:[hidden\]{display:none}html{font-family:system-ui,-apple-system,BlinkMa
+SF:cSystemFont,Segoe\x20UI,Roboto,Helvetica\x20Neue,Arial,Noto\x20Sans,san
+SF:s-serif,Apple\x20Color\x20Emoji,Segoe\x20UI\x20Emoji,Segoe\x20UI\x20Sym
+SF:bol,Noto\x20Color\x20Emoji;line-height:1\.5}\*,:after,:before{box-sizin
+SF:");
+MAC Address: 52:54:00:12:35:00 (QEMU virtual NIC)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Tue Dec 15 06:32:01 2026 -- 1 IP address (1 host up) scanned in 21.91 seconds

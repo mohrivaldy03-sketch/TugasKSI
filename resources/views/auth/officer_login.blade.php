@@ -5,6 +5,7 @@
 @section('content')
 @php
     $effectiveLockout = (int) ($lockoutSeconds ?? session('lockout_seconds') ?? 0);
+    $effectiveStrike = (int) ($lockoutStrikeLevel ?? session('lockout_strike_level') ?? 0);
 @endphp
 <div class="max-w-md mx-auto px-4 py-12">
     <div class="bg-white border-2 border-blue-200/90 rounded-2xl p-6 sm:p-8 shadow-md shadow-blue-500/5 relative overflow-hidden">
@@ -43,6 +44,9 @@
                 </div>
                 <p class="text-[11px] text-rose-800 leading-relaxed">
                     Terlalu banyak percobaan gagal. Portal operasional <strong>dikunci sementara</strong>. Coba lagi dalam <strong id="countdown-timer" class="font-mono text-rose-950 font-bold text-sm">{{ $effectiveLockout }}</strong> detik.
+                    @if($effectiveStrike > 1)
+                        <span class="block mt-1 font-semibold text-rose-700">Eskalasi Penguncian Tahap {{ $effectiveStrike }} (durasi kunci meningkat karena percobaan gagal berulang).</span>
+                    @endif
                 </p>
             </div>
         @endif
@@ -70,6 +74,8 @@
                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all {{ $effectiveLockout > 0 ? 'bg-slate-100 cursor-not-allowed text-slate-400' : 'bg-slate-50' }}">
             </div>
 
+            @include('partials.turnstile', ['action' => 'login_officer', 'theme' => 'light'])
+
             <button type="submit" id="submit-btn"
                     {{ $effectiveLockout > 0 ? 'disabled' : '' }}
                     class="w-full py-3 px-4 text-white font-bold text-sm rounded-xl transition-all mt-2 flex items-center justify-center space-x-2 {{ $effectiveLockout > 0 ? 'bg-slate-400 cursor-not-allowed opacity-80' : 'bg-blue-700 hover:bg-blue-800 shadow-md shadow-blue-700/25 cursor-pointer' }}">
@@ -80,6 +86,9 @@
                     <span>Masuk Ruang Eksekusi Petugas</span>
                 @endif
             </button>
+            <p class="text-[11px] text-slate-500 text-center pt-1">
+                Keamanan 2 Langkah: kode OTP 6 digit akan dikirim ke email petugas setelah sandi diverifikasi.
+            </p>
         </form>
 
         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">

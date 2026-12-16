@@ -9,17 +9,21 @@ use App\Models\ReportSupport;
 use App\Models\ReportTimeline;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\InteractsWithEmailOtp;
 use Tests\TestCase;
 
 class PortalSystemTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithEmailOtp;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
+        Mail::fake();
     }
 
     public function test_public_home_and_map_page_loads_successfully()
@@ -36,12 +40,13 @@ class PortalSystemTest extends TestCase
 
     public function test_three_separate_login_portals_and_role_segregation()
     {
-        // 1. Citizen login melalui Pintu 1 (/login)
+        // 1. Citizen login melalui Pintu 1 (/login) -> Verifikasi OTP Email -> Beranda
         $resCitizen = $this->post('/login', [
             'email'    => 'warga@gmail.com',
             'password' => 'wargapassword123',
         ]);
-        $resCitizen->assertRedirect('/');
+        $resCitizen->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp('warga@gmail.com')->assertRedirect('/');
 
         // 2. Petugas mencoba login di Pintu 1 (Warga) -> Ditolak (Enforce Segregation of Access)
         $this->post('/logout');
@@ -52,12 +57,13 @@ class PortalSystemTest extends TestCase
         $resOfficerWrongDoor->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        // 3. Petugas login melalui Pintu 2 (/petugas/login) -> Berhasil
+        // 3. Petugas login melalui Pintu 2 (/petugas/login) -> Verifikasi OTP Email -> Ruang Petugas
         $resOfficer = $this->post('/petugas/login', [
             'email'    => 'petugas@lapor.go.id',
             'password' => 'petugaspassword123',
         ]);
-        $resOfficer->assertRedirect(route('officer.index'));
+        $resOfficer->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp('petugas@lapor.go.id')->assertRedirect(route('officer.index'));
 
         // 4. Warga mencoba login di Pintu 2 (Petugas) -> Ditolak
         $this->post('/logout');

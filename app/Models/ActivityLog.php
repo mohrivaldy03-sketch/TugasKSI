@@ -25,6 +25,12 @@ class ActivityLog extends Model
         '2fa_enabled'            => '2FA Diaktifkan',
         '2fa_failed'             => 'Verifikasi 2FA Gagal',
         '2fa_recovery_used'      => 'Kode Pemulihan 2FA',
+        'otp_sent'               => 'OTP Email Dikirim',
+        'otp_resent'             => 'OTP Email Dikirim Ulang',
+        'otp_verified'           => 'OTP Email Terverifikasi',
+        'otp_failed'             => 'Verifikasi OTP Gagal',
+        'otp_locked_out'         => 'Verifikasi OTP Dikunci',
+        'otp_send_failed'        => 'Pengiriman OTP Gagal',
         'terms_accepted'         => 'S&K Disetujui',
         'identity_unmasked'      => 'Identitas Dibuka',
     ];

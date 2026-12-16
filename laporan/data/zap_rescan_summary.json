@@ -1,0 +1,186 @@
+{
+  "source": "D:\\laragon\\www\\ALL-TUGASS\\WEB-PROJECT\\web KSI\\laporan\\data\\zap_rescan.html",
+  "summary": [
+    {
+      "risk": "High",
+      "count": "0"
+    },
+    {
+      "risk": "Medium",
+      "count": "0"
+    },
+    {
+      "risk": "Low",
+      "count": "0"
+    },
+    {
+      "risk": "Informational",
+      "count": "4"
+    },
+    {
+      "risk": "False Positives:",
+      "count": "0"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "instances": "3",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login ()(_token,email,password,redirect)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/petugas/login ()(_token,email,password)"
+        ],
+        "methods": [
+          "POST"
+        ],
+        "evidences": [
+          "password"
+        ],
+        "parameters": [
+          "email"
+        ],
+        "Description": "The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.",
+        "Other Info": "userParam=email  userValue=zaproxy@example.com  passwordParam=password  referer=http://127.0.0.1:8000/admin-auth/login  csrfToken=_token",
+        "Instances": "3",
+        "Solution": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+        "Reference": "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10111",
+        "name": ""
+      }
+    },
+    {
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "instances": "26",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/",
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)",
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/buat-laporan",
+          "http://127.0.0.1:8000/kebijakan-privasi",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-18B9",
+          "http://127.0.0.1:8000/login (redirect)",
+          "http://127.0.0.1:8000/peta-sebaran",
+          "http://127.0.0.1:8000/peta-sebaran?kategori=drainase-dan-saluran-banjir&status=pending",
+          "http://127.0.0.1:8000/peta-sebaran (kategori,status)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000",
+          "http://127.0.0.1:8000/register (redirect)",
+          "http://127.0.0.1:8000/syarat-ketentuan",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung ()(_token)",
+          "http://127.0.0.1:8000/login ()(_token,email,password,redirect)",
+          "http://127.0.0.1:8000/petugas/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/register",
+          "http://127.0.0.1:8000/register ()(_token,email,name,password,password_confirmation,phone,redirect,terms)",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-77F3",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-77F3"
+        ],
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "evidences": [
+          "lapor_lingkungan_session"
+        ],
+        "parameters": [
+          "lapor_lingkungan_session"
+        ],
+        "Description": "The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.",
+        "Other Info": "cookie:lapor_lingkungan_session",
+        "Instances": "26",
+        "Solution": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+        "Reference": "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10112",
+        "name": ""
+      }
+    },
+    {
+      "name": "User Agent Fuzzer",
+      "risk": "Informational",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/",
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [
+          "Header User-Agent"
+        ],
+        "Description": "Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "",
+        "Reference": "https://owasp.org/www-project-web-security-testing-guide/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10104",
+        "name": ""
+      }
+    },
+    {
+      "name": "User Controllable HTML Element Attribute (Potential XSS)",
+      "risk": "Informational",
+      "instances": "7",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-18B9",
+          "http://127.0.0.1:8000/login (redirect)",
+          "http://127.0.0.1:8000/peta-sebaran?kategori=drainase-dan-saluran-banjir&status=pending",
+          "http://127.0.0.1:8000/peta-sebaran (kategori,status)",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000",
+          "http://127.0.0.1:8000/register (redirect)"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [
+          "kategori",
+          "q",
+          "status",
+          "redirect"
+        ],
+        "Description": "This check looks at user-supplied input in query string parameters and POST data to identify where certain HTML attribute values might be controlled. This provides hot-spot detection for XSS (cross-site scripting) that will require further review by a security analyst to determine exploitability.",
+        "Other Info": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:  http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending  appears to include user input in:  a(n) [option] tag [value] attribute  The user input found was:  kategori=drainase-dan-saluran-banjir  The user-controlled value was:  drainase-dan-saluran-banjir",
+        "Instances": "7",
+        "Solution": "Validate all input and sanitize output it before writing to any HTML attributes.",
+        "Reference": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        "CWE Id": "20",
+        "WASC Id": "20",
+        "Plugin Id": "10031",
+        "name": ""
+      }
+    }
+  ]
+}

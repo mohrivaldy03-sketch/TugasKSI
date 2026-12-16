@@ -511,7 +511,7 @@
                     broadcastLogout();
                 }
 
-                if (/\/login$/.test(pathname) || /\/petugas\/login$/.test(pathname) || /\/admin-auth\/login$/.test(pathname) || /\/register$/.test(pathname)) {
+                if (/\/login$/.test(pathname) || /\/petugas\/login$/.test(pathname) || /\/admin-auth\/login$/.test(pathname) || /\/register$/.test(pathname) || /\/verifikasi-otp$/.test(pathname)) {
                     try {
                         sessionStorage.setItem(pendingKey, '1');
                         sessionStorage.removeItem(kickedKey);

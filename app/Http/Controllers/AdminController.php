@@ -88,8 +88,8 @@ class AdminController extends Controller
 
             $securitySummary = [
                 'login_success'   => ActivityLog::where('event', 'login_success')->where('created_at', '>=', $since)->count(),
-                'login_failed'    => ActivityLog::where('event', 'login_failed')->where('created_at', '>=', $since)->count(),
-                'login_locked'    => ActivityLog::where('event', 'login_locked_out')->where('created_at', '>=', $since)->count(),
+                'login_failed'    => ActivityLog::whereIn('event', ['login_failed', 'otp_failed', '2fa_failed'])->where('created_at', '>=', $since)->count(),
+                'login_locked'    => ActivityLog::whereIn('event', ['login_locked_out', 'otp_locked_out'])->where('created_at', '>=', $since)->count(),
                 'session_ended'   => ActivityLog::whereIn('event', ['session_replaced', 'idle_timeout'])->where('created_at', '>=', $since)->count(),
                 'unmasked'        => ActivityLog::where('event', 'identity_unmasked')->where('created_at', '>=', $since)->count(),
                 'active_sessions' => User::whereNotNull('active_session_id')->count(),

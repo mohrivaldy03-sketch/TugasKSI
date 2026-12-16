@@ -7,8 +7,8 @@
 /storage/pail
 /vendor
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -28,5 +28,9 @@ yarn-error.log
 /.zed
 
 /storage/app/credentials
-.env.bak*
 /storage/framework/lsp-*.php
+
+# Laporan: jangan unggah arsip backup, log server, dan file lock Office
+/laporan/backup/
+/laporan/data/*.log
+~$*

@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Connection: close
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache, private
+Date: Tue, 15 Dec 2026 13:36:52 GMT
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-g/LIjfvJu/vcvhFS2/7r2g=='; script-src-attr 'unsafe-inline'; style-src 'self' 'nonce-g/LIjfvJu/vcvhFS2/7r2g=='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://api.qrserver.com; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+Set-Cookie: lapor_lingkungan_session=eyJpdiI6IkpCL3NiUGR2YjB1V0owcGJIZzlVaEE9PSIsInZhbHVlIjoib1ZTaVpYcHNiSVBOc3drSldlNmZBeUpQOE9pdDdOcCtCOFVkeS9zRUhlT2p2T3NFVFpLMGk4bm1wRHM2NjAxem5OU0d0dlNKOSt5Y2RpMGkyb0VSek5ObUZzSFZ0RDFMdStaMi92Y2R1YVI5S2pkc0h5Zk14ajVvYm5NRSsrcWkiLCJtYWMiOiIwYzE4ZGU4Njk4NzY3YTM4YWY4NGM1MTA2NmNjM2Q5MjA4NzY1YzVkMmQ4ZTI0ZTQ0NzZiMDhkODFhYTdkMjYxIiwidGFnIjoiIn0%3D; expires=Tue, 15 Dec 2026 15:36:52 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+

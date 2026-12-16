@@ -60,6 +60,8 @@
                        class="w-full px-3.5 py-2.5 text-sm border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-slate-500 transition-all {{ $effectiveLockout > 0 ? 'bg-slate-800/50 cursor-not-allowed opacity-50' : 'bg-slate-800' }}">
             </div>
 
+            @include('partials.turnstile', ['action' => 'login_admin', 'theme' => 'dark'])
+
             <button type="submit" id="submit-btn"
                     {{ $effectiveLockout > 0 ? 'disabled' : '' }}
                     class="w-full py-3 px-4 text-white font-bold text-sm rounded-xl transition-all mt-2 flex items-center justify-center space-x-2 {{ $effectiveLockout > 0 ? 'bg-slate-700 cursor-not-allowed opacity-60' : 'bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/30 cursor-pointer' }}">

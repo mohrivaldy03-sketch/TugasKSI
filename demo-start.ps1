@@ -16,8 +16,13 @@ function Gagal($msg) {
 
 Tulis "=== Memulai Web Demo Lapor Lingkungan ==="
 
-# 1. Cari PHP
-$php = (Get-Command php -ErrorAction SilentlyContinue).Source
+# 1. Cari PHP (prioritaskan PHP 8.6.0 khusus project web KSI)
+$php86 = "D:\laragon\bin\php\php-8.6.0-Win32-vs18-x64\php.exe"
+if (Test-Path $php86) {
+    $php = $php86
+} else {
+    $php = (Get-Command php -ErrorAction SilentlyContinue).Source
+}
 if (-not $php) {
     $phpRoot = "D:\laragon\bin\php"
     if (Test-Path $phpRoot) {

@@ -28,6 +28,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/petugas/login', [AuthController::class, 'showOfficerLogin'])->name('officer.login');
     Route::post('/petugas/login', [AuthController::class, 'officerLogin']);
 
+    // Rute Verifikasi OTP Email (Khusus Warga & Petugas)
+    Route::get('/verifikasi-otp', [AuthController::class, 'showOtpChallenge'])->name('auth.otp.challenge');
+    Route::post('/verifikasi-otp', [AuthController::class, 'verifyOtp'])->name('auth.otp.verify');
+    Route::post('/verifikasi-otp/kirim-ulang', [AuthController::class, 'resendOtp'])->name('auth.otp.resend');
+
     // Pintu 3: Administrator Sistem (Privileged Access)
     Route::get('/admin-auth/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
     Route::post('/admin-auth/login', [AuthController::class, 'adminLogin']);

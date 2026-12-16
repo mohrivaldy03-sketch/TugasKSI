@@ -1,0 +1,486 @@
+{
+  "source": "D:\\laragon\\www\\ALL-TUGASS\\WEB-PROJECT\\web KSI\\laporan\\data\\zap_quick.html",
+  "summary": [
+    {
+      "risk": "High",
+      "count": "0"
+    },
+    {
+      "risk": "Medium",
+      "count": "3"
+    },
+    {
+      "risk": "Low",
+      "count": "5"
+    },
+    {
+      "risk": "Informational",
+      "count": "5"
+    },
+    {
+      "risk": "False Positives:",
+      "count": "0"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/sitemap.xml",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [],
+        "Description": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page — covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.",
+        "Reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP  https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html  https://www.w3.org/TR/CSP/  https://w3c.github.io/webappsec-csp/  https://web.dev/articles/csp  https://caniuse.com/#feat=contentsecuritypolicy  https://content-security-policy.com/",
+        "CWE Id": "693",
+        "WASC Id": "15",
+        "Plugin Id": "10038",
+        "name": ""
+      }
+    },
+    {
+      "name": "Missing Anti-clickjacking Header",
+      "risk": "Medium",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [
+          "x-frame-options"
+        ],
+        "Description": "The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Options.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/app.  If you expect the page to be framed only by pages on your server (e.g. it's part of a FRAMESET) then you'll want to use SAMEORIGIN, otherwise if you never expect the page to be framed, you should use DENY. Alternatively consider implementing Content Security Policy's \"frame-ancestors\" directive.",
+        "Reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options",
+        "CWE Id": "1021",
+        "WASC Id": "15",
+        "Plugin Id": "10020",
+        "name": ""
+      }
+    },
+    {
+      "name": "Sub Resource Integrity Attribute Missing",
+      "risk": "Medium",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [
+          "<link href=\"https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap\" rel=\"stylesheet\">",
+          "<script src=\"https://cdn.tailwindcss.com\"></script>"
+        ],
+        "parameters": [],
+        "Description": "The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Provide a valid integrity attribute to the tag.",
+        "Reference": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity",
+        "CWE Id": "345",
+        "WASC Id": "15",
+        "Plugin Id": "90003",
+        "name": ""
+      }
+    },
+    {
+      "name": "Big Redirect Detected (Potential Sensitive Information Leak)",
+      "risk": "Low",
+      "instances": "8",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/buat-laporan",
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung ()(_token)",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login ()(_token,email,password,redirect)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/petugas/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/register",
+          "http://127.0.0.1:8000/register ()(_token,email,name,password,password_confirmation,phone,redirect,terms)"
+        ],
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "evidences": [],
+        "parameters": [],
+        "Description": "The server has responded with a redirect that seems to provide a large response. This may indicate that although the server sent a redirect it also responded with body content (which may include sensitive details, PII, etc.).",
+        "Other Info": "Location header URI length: 27 [http://127.0.0.1:8000/login].  Predicted response size: 327.  Response Body Length: 354.",
+        "Instances": "8",
+        "Solution": "Ensure that no sensitive information is leaked via redirect responses. Redirect responses should have almost no content.",
+        "Reference": "",
+        "CWE Id": "201",
+        "WASC Id": "13",
+        "Plugin Id": "10044",
+        "name": ""
+      }
+    },
+    {
+      "name": "Cookie No HttpOnly Flag",
+      "risk": "Low",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/buat-laporan",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [
+          "Set-Cookie: XSRF-TOKEN"
+        ],
+        "parameters": [
+          "XSRF-TOKEN"
+        ],
+        "Description": "A cookie has been set without the HttpOnly flag, which means that the cookie can be accessed by JavaScript. If a malicious script can be run on this page then the cookie will be accessible and can be transmitted to another site. If this is a session cookie then session hijacking may be possible.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Ensure that the HttpOnly flag is set for all cookies.",
+        "Reference": "https://owasp.org/www-community/HttpOnly",
+        "CWE Id": "1004",
+        "WASC Id": "13",
+        "Plugin Id": "10010",
+        "name": ""
+      }
+    },
+    {
+      "name": "Cross-Domain JavaScript Source File Inclusion",
+      "risk": "Low",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [
+          "<script src=\"https://cdn.tailwindcss.com\"></script>"
+        ],
+        "parameters": [
+          "https://cdn.tailwindcss.com"
+        ],
+        "Description": "The page includes one or more script files from a third-party domain.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Ensure JavaScript source files are loaded from only trusted sources, and the sources can't be controlled by end users of the application.",
+        "Reference": "",
+        "CWE Id": "829",
+        "WASC Id": "15",
+        "Plugin Id": "10017",
+        "name": ""
+      }
+    },
+    {
+      "name": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "risk": "Low",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/buat-laporan",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/sitemap.xml",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [
+          "X-Powered-By: PHP/8.4.28"
+        ],
+        "parameters": [],
+        "Description": "The web/application server is leaking information via one or more \"X-Powered-By\" HTTP response headers. Access to such information may facilitate attackers identifying other frameworks/components your web application is reliant upon and the vulnerabilities such components may be subject to.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "Ensure that your web server, application server, load balancer, etc. is configured to suppress \"X-Powered-By\" headers.",
+        "Reference": "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/01-Information_Gathering/08-Fingerprint_Web_Application_Framework  https://www.troyhunt.com/shhh-dont-let-your-response-headers/",
+        "CWE Id": "497",
+        "WASC Id": "13",
+        "Plugin Id": "10037",
+        "name": ""
+      }
+    },
+    {
+      "name": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/robots.txt",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [
+          "x-content-type-options"
+        ],
+        "Description": "The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.",
+        "Other Info": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.  At \"High\" threshold this scan rule will not alert on client or server error responses.",
+        "Instances": "Systemic",
+        "Solution": "Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.  If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.",
+        "Reference": "https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)  https://owasp.org/www-community/Security_Headers",
+        "CWE Id": "693",
+        "WASC Id": "15",
+        "Plugin Id": "10021",
+        "name": ""
+      }
+    },
+    {
+      "name": "Authentication Request Identified",
+      "risk": "Informational",
+      "instances": "3",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login ()(_token,email,password,redirect)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/petugas/login ()(_token,email,password)"
+        ],
+        "methods": [
+          "POST"
+        ],
+        "evidences": [
+          "password"
+        ],
+        "parameters": [
+          "email"
+        ],
+        "Description": "The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.",
+        "Other Info": "userParam=email  userValue=zaproxy@example.com  passwordParam=password  referer=http://127.0.0.1:8000/admin-auth/login  csrfToken=_token",
+        "Instances": "3",
+        "Solution": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+        "Reference": "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10111",
+        "name": ""
+      }
+    },
+    {
+      "name": "Information Disclosure - Suspicious Comments",
+      "risk": "Informational",
+      "instances": "19",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/",
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)",
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/kebijakan-privasi",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-18B9",
+          "http://127.0.0.1:8000/login (redirect)",
+          "http://127.0.0.1:8000/peta-sebaran",
+          "http://127.0.0.1:8000/peta-sebaran?kategori=drainase-dan-saluran-banjir&status=pending",
+          "http://127.0.0.1:8000/peta-sebaran (kategori,status)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000",
+          "http://127.0.0.1:8000/register (redirect)",
+          "http://127.0.0.1:8000/syarat-ketentuan"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [
+          "<!-- Action & User Auth Buttons -->",
+          "<!-- Form Login Administrator -->",
+          "ut Khusus Petugas / Administrator -->"
+        ],
+        "parameters": [],
+        "Description": "The response appears to contain suspicious comments which may help an attacker.",
+        "Other Info": "The following pattern was used: \\bUSER\\b and was detected in likely comment: \"<!-- Action & User Auth Buttons -->\", see evidence field for the suspicious comment/snippet.",
+        "Instances": "19",
+        "Solution": "Remove all comments that return information that may help an attacker and fix any underlying problems they refer to.",
+        "Reference": "",
+        "CWE Id": "615",
+        "WASC Id": "13",
+        "Plugin Id": "10027",
+        "name": ""
+      }
+    },
+    {
+      "name": "Session Management Response Identified",
+      "risk": "Informational",
+      "instances": "30",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/",
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)",
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/buat-laporan",
+          "http://127.0.0.1:8000/kebijakan-privasi",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3",
+          "http://127.0.0.1:8000/login",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-18B9",
+          "http://127.0.0.1:8000/login (redirect)",
+          "http://127.0.0.1:8000/peta-sebaran",
+          "http://127.0.0.1:8000/peta-sebaran?kategori=drainase-dan-saluran-banjir&status=pending",
+          "http://127.0.0.1:8000/peta-sebaran (kategori,status)",
+          "http://127.0.0.1:8000/petugas/login",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000",
+          "http://127.0.0.1:8000/register (redirect)",
+          "http://127.0.0.1:8000/syarat-ketentuan",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-18B9/dukung ()(_token)",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261102-77F3/dukung ()(_token)",
+          "http://127.0.0.1:8000/login ()(_token,email,password,redirect)",
+          "http://127.0.0.1:8000/petugas/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/register",
+          "http://127.0.0.1:8000/register ()(_token,email,name,password,password_confirmation,phone,redirect,terms)",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-77F3",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261101-92A1"
+        ],
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "evidences": [
+          "lapor_lingkungan_session",
+          "XSRF-TOKEN"
+        ],
+        "parameters": [
+          "lapor_lingkungan_session",
+          "XSRF-TOKEN"
+        ],
+        "Description": "The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.",
+        "Other Info": "cookie:lapor_lingkungan_session  cookie:XSRF-TOKEN",
+        "Instances": "30",
+        "Solution": "This is an informational alert rather than a vulnerability and so there is nothing to fix.",
+        "Reference": "https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10112",
+        "name": ""
+      }
+    },
+    {
+      "name": "User Agent Fuzzer",
+      "risk": "Informational",
+      "instances": "Systemic",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000",
+          "http://127.0.0.1:8000/admin-auth/login",
+          "http://127.0.0.1:8000/admin-auth/login ()(_token,email,password)",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung",
+          "http://127.0.0.1:8000/laporan/LP-20261101-92A1/dukung ()(_token)"
+        ],
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "evidences": [],
+        "parameters": [
+          "Header User-Agent"
+        ],
+        "Description": "Check for differences in response based on fuzzed User Agent (eg. mobile sites, access as a Search Engine Crawler). Compares the response statuscode and the hashcode of the response body with the original response.",
+        "Other Info": "",
+        "Instances": "Systemic",
+        "Solution": "",
+        "Reference": "https://owasp.org/www-project-web-security-testing-guide/",
+        "CWE Id": "",
+        "WASC Id": "",
+        "Plugin Id": "10104",
+        "name": ""
+      }
+    },
+    {
+      "name": "User Controllable HTML Element Attribute (Potential XSS)",
+      "risk": "Informational",
+      "instances": "7",
+      "detail": {
+        "urls": [
+          "http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending",
+          "http://127.0.0.1:8000/ (kategori,q,status)",
+          "http://127.0.0.1:8000/login?redirect=http%3A%2F%2F127.0.0.1%3A8000%2Flaporan%2FLP-20261102-18B9",
+          "http://127.0.0.1:8000/login (redirect)",
+          "http://127.0.0.1:8000/peta-sebaran?kategori=drainase-dan-saluran-banjir&status=pending",
+          "http://127.0.0.1:8000/peta-sebaran (kategori,status)",
+          "http://127.0.0.1:8000/register?redirect=http%3A%2F%2F127.0.0.1%3A8000",
+          "http://127.0.0.1:8000/register (redirect)"
+        ],
+        "methods": [
+          "GET"
+        ],
+        "evidences": [],
+        "parameters": [
+          "kategori",
+          "q",
+          "status",
+          "redirect"
+        ],
+        "Description": "This check looks at user-supplied input in query string parameters and POST data to identify where certain HTML attribute values might be controlled. This provides hot-spot detection for XSS (cross-site scripting) that will require further review by a security analyst to determine exploitability.",
+        "Other Info": "User-controlled HTML attribute values were found. Try injecting special characters to see if XSS might be possible. The page at the following URL:  http://127.0.0.1:8000/?kategori=drainase-dan-saluran-banjir&q=ZAP&status=pending  appears to include user input in:  a(n) [option] tag [value] attribute  The user input found was:  kategori=drainase-dan-saluran-banjir  The user-controlled value was:  drainase-dan-saluran-banjir",
+        "Instances": "7",
+        "Solution": "Validate all input and sanitize output it before writing to any HTML attributes.",
+        "Reference": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        "CWE Id": "20",
+        "WASC Id": "20",
+        "Plugin Id": "10031",
+        "name": ""
+      }
+    }
+  ]
+}

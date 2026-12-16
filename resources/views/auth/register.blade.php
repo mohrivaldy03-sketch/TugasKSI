@@ -3,6 +3,9 @@
 @section('title', 'Pendaftaran Akun Warga')
 
 @section('content')
+@php
+    $effectiveLockout = (int) ($lockoutSeconds ?? session('lockout_seconds') ?? 0);
+@endphp
 <div class="max-w-lg mx-auto px-4 py-12">
     <div class="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs">
 
@@ -17,6 +20,15 @@
                 Registrasi diperlukan agar seluruh pengaduan yang diajukan memiliki penanggung jawab resmi guna menghindari laporan fiktif.
             </p>
         </div>
+
+        @if($effectiveLockout > 0)
+            <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900">
+                <div class="font-bold mb-1">Batas Percobaan Pendaftaran Tercapai</div>
+                <p class="text-[11px] text-rose-800">
+                    Terlalu banyak permintaan pendaftaran dari perangkat ini. Silakan coba lagi dalam <strong class="font-mono">{{ $effectiveLockout }}</strong> detik.
+                </p>
+            </div>
+        @endif
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
@@ -66,8 +78,8 @@
 
             <div class="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-xl space-y-2.5 text-[11px] text-slate-600 leading-relaxed">
                 <div>
-                    <span class="font-bold text-primary-800">Jaminan Keamanan & Privasi:</span>
-                    Informasi identitas Anda dienkripsi dan dilindungi. Saat mengajukan laporan, Anda dapat memilih opsi pelaporan anonim agar nama Anda tidak ditampilkan ke publik.
+                    <span class="font-bold text-primary-800">Jaminan Keamanan & Verifikasi OTP Gmail:</span>
+                    Informasi identitas Anda dienkripsi dan dilindungi. Setelah menekan tombol daftar, kode OTP 6 digit akan dikirim ke alamat email/Gmail Anda untuk memverifikasi akun sebelum diaktifkan.
                 </div>
 
                 <label for="terms" class="flex items-start space-x-2.5 pt-2.5 border-t border-blue-200/70 cursor-pointer">
@@ -86,6 +98,8 @@
                     <p class="text-rose-600 font-semibold text-[11px]">{{ $message }}</p>
                 @enderror
             </div>
+
+            @include('partials.turnstile', ['action' => 'register', 'theme' => 'light'])
 
             <button type="submit" class="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm rounded-xl shadow-md shadow-primary-500/20 transition-all mt-2">
                 Daftar & Lanjutkan

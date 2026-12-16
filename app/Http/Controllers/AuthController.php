@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\OtpDeliveryException;
+use App\Models\LoginOtp;
 use App\Models\User;
+use App\Rules\Turnstile;
 use App\Services\ActivityLogger;
 use App\Services\BlindIndex;
+use App\Services\EmailOtpService;
+use App\Services\LoginThrottleService;
+use App\Services\TurnstileService;
 use App\Services\TwoFactorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,90 +24,116 @@ class AuthController extends Controller
      * PINTU 1: WARGA / PELAPOR UMUM (/login)
      * ========================================================================= */
 
-    public function showLogin(Request $request)
+    public function showLogin(Request $request, LoginThrottleService $throttle)
     {
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
 
         $redirect = $request->query('redirect', route('home'));
-        $lockoutSeconds = $this->getLockoutSeconds($request, 'citizen', 5);
+        $lockout = $throttle->getDeviceLockout(
+            'citizen',
+            (string) $request->ip(),
+            (int) session('lockout_seconds', 0),
+            (int) session('lockout_strike_level', 0),
+        );
+        $lockoutSeconds = $lockout['seconds'];
+        $lockoutStrikeLevel = $lockout['strike_level'];
 
-        return view('auth.login', compact('redirect', 'lockoutSeconds'));
+        return view('auth.login', compact('redirect', 'lockoutSeconds', 'lockoutStrikeLevel'));
     }
 
-    public function login(Request $request)
+    public function login(Request $request, LoginThrottleService $throttle, EmailOtpService $otpService)
     {
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            TurnstileService::RESPONSE_FIELD => [new Turnstile('login_citizen')],
         ], [
             'email.required'    => 'Alamat email wajib diisi.',
             'email.email'       => 'Format email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        $maxAttempts = 5;
-        $decaySeconds = 60; // 1 Menit
-        $ipKey = 'login_device|' . BlindIndex::value($request->ip()) . '|citizen';
-        $accKey = 'login_acc|' . BlindIndex::email($credentials['email']) . '|citizen';
+        $ip = (string) $request->ip();
 
-        // 1. Cek proteksi brute force rate limiting perangkat (IP) dan akun
-        if (RateLimiter::tooManyAttempts($ipKey, $maxAttempts)) {
-            $seconds = RateLimiter::availableIn($ipKey);
-            $this->logSecurityEvent('login_locked_out', 'Login Portal Warga ditolak karena batas percobaan perangkat tercapai.', [
+        // 1. Cek proteksi brute-force rate limiting perangkat (IP) dan akun (Progressive Lockout)
+        $lockout = $throttle->checkLockout('citizen', $ip, $credentials['email']);
+        if ($lockout['locked']) {
+            $seconds = $lockout['retry_after'];
+            $maxAttempts = $lockout['max_attempts'];
+            $scope = $lockout['scope'];
+
+            $this->logSecurityEvent('login_locked_out', 'Login Portal Warga ditolak karena batas percobaan tercapai.', [
                 'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'citizen', 'scope' => 'device', 'retry_after' => $seconds],
+                'metadata'    => [
+                    'portal'       => 'citizen',
+                    'scope'        => $scope,
+                    'retry_after'  => $seconds,
+                    'strike_level' => $lockout['strike_level'],
+                ],
             ]);
+
+            $message = $scope === 'device'
+                ? "Perangkat Anda telah melampaui {$maxAttempts}x batas percobaan masuk. Akses login dari perangkat ini dikunci sementara selama {$seconds} detik."
+                : "Akun ini telah melampaui batas percobaan masuk. Akses ditangguhkan sementara selama {$seconds} detik demi keamanan sistem.";
+
             return back()->withErrors([
-                'email' => "Perangkat Anda telah melampaui {$maxAttempts}x batas percobaan masuk. Akses login dari perangkat ini dikunci sementara selama {$seconds} detik.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
+                'email' => $message,
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $lockout['strike_level'])
+              ->onlyInput('email');
         }
 
-        if (RateLimiter::tooManyAttempts($accKey, $maxAttempts)) {
-            $seconds = RateLimiter::availableIn($accKey);
-            $this->logSecurityEvent('login_locked_out', 'Login Portal Warga ditolak karena batas percobaan akun tercapai.', [
-                'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'citizen', 'scope' => 'account', 'retry_after' => $seconds],
-            ]);
-            return back()->withErrors([
-                'email' => "Akun ini telah melampaui batas percobaan masuk. Akses ditangguhkan sementara selama {$seconds} detik demi keamanan sistem.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
-        }
-
-        $user = $this->attemptLogin($credentials['email'], $credentials['password'], $request->boolean('remember'));
+        $user = $this->verifyCredentials($credentials['email'], $credentials['password']);
 
         if ($user) {
             // Enforce Segregation of Access: Portal ini khusus role warga (citizen)
             if ($user->role !== 'citizen') {
+                $failure = $throttle->recordFailure('citizen', $ip, $credentials['email']);
+
                 $this->logSecurityEvent('login_failed', 'Login Portal Warga ditolak karena akun mencoba masuk melalui portal yang salah.', [
                     'user'     => $user,
-                    'metadata' => ['portal' => 'citizen', 'reason' => 'wrong_portal', 'actual_role' => $user->role],
+                    'metadata' => [
+                        'portal'      => 'citizen',
+                        'reason'      => 'wrong_portal',
+                        'actual_role' => $user->role,
+                        'remaining'   => $failure['remaining'],
+                    ],
                 ]);
 
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                if ($failure['locked']) {
+                    $seconds = $failure['retry_after'];
+                    $this->logSecurityEvent('login_locked_out', 'Login Portal Warga dikunci setelah percobaan salah portal berulang.', [
+                        'user'     => $user,
+                        'metadata' => [
+                            'portal'       => 'citizen',
+                            'scope'        => $failure['scope'],
+                            'retry_after'  => $seconds,
+                            'strike_level' => $failure['strike_level'],
+                        ],
+                    ]);
+
+                    return back()->withErrors([
+                        'email' => "Batas percobaan salah telah tercapai! Akses login dari perangkat ini dikunci sementara selama {$seconds} detik.",
+                    ])->with('lockout_seconds', $seconds)
+                      ->with('lockout_strike_level', $failure['strike_level'])
+                      ->onlyInput('email');
+                }
 
                 $targetPortal = $user->role === 'admin' ? 'Portal Administrator Sistem' : 'Portal Petugas Lapangan';
                 $targetUrl    = $user->role === 'admin' ? route('admin.login') : route('officer.login');
 
                 return back()->withErrors([
-                    'email' => "Akses Ditolak: Akun Anda memiliki hak akses level '{$user->role}'. Berdasarkan prinsip pemisahan akses keamanan, Anda wajib masuk melalui {$targetPortal}.",
+                    'email' => "Akses Ditolak: Akun Anda tidak diperbolehkan masuk melalui Portal Warga. Berdasarkan prinsip pemisahan akses keamanan, silakan masuk melalui {$targetPortal}. (Sisa kesempatan: {$failure['remaining']}x).",
                 ])->with('redirect_portal', [
                     'name' => $targetPortal,
                     'url'  => $targetUrl,
                 ])->onlyInput('email');
             }
 
-            // Bersihkan riwayat rate limiting jika berhasil
-            RateLimiter::clear($ipKey);
-            RateLimiter::clear($accKey);
-            $this->establishUserSession($request, $user);
-            $this->logSecurityEvent('login_success', 'Login berhasil pada Portal Warga.', [
-                'user'     => $user,
-                'metadata' => ['portal' => 'citizen'],
-            ]);
+            // Bersihkan riwayat rate limiting & eskalasi strike jika kredensial cocok
+            $throttle->clear('citizen', $ip, $credentials['email']);
 
             $intended = $request->session()->pull('url.intended');
             $redirect = $request->input('redirect');
@@ -110,6 +142,26 @@ class AuthController extends Controller
                 ? $candidate
                 : route('home');
 
+            // Lapisan Keamanan Kedua: Verifikasi OTP 6-digit via Email (Gmail)
+            if ($otpService->isLoginOtpEnabledFor('citizen')) {
+                return $this->initiateLoginOtpChallenge(
+                    request: $request,
+                    otpService: $otpService,
+                    user: $user,
+                    portal: 'citizen',
+                    purpose: EmailOtpService::PURPOSE_LOGIN_CITIZEN,
+                    targetUrl: $targetUrl,
+                    remember: $request->boolean('remember'),
+                );
+            }
+
+            Auth::login($user, $request->boolean('remember'));
+            $this->establishUserSession($request, $user);
+            $this->logSecurityEvent('login_success', 'Login berhasil pada Portal Warga.', [
+                'user'     => $user,
+                'metadata' => ['portal' => 'citizen'],
+            ]);
+
             $flashMessage = ($targetUrl !== route('home'))
                 ? "Selamat datang kembali, {$user->name}. Anda telah berhasil masuk."
                 : "Selamat datang kembali, {$user->name}. Anda telah berhasil masuk ke Portal Warga.";
@@ -117,29 +169,43 @@ class AuthController extends Controller
             return $this->completeAuthenticatedRedirect($request, $user, $targetUrl, 'success', $flashMessage);
         }
 
-        // Catat kegagalan login
-        RateLimiter::hit($ipKey, $decaySeconds);
-        RateLimiter::hit($accKey, $decaySeconds);
-        $remaining = RateLimiter::remaining($ipKey, $maxAttempts);
+        // Catat kegagalan login (Progressive Lockout)
+        $failure = $throttle->recordFailure('citizen', $ip, $credentials['email']);
 
         $this->logSecurityEvent('login_failed', 'Percobaan login gagal pada Portal Warga.', [
             'actor_email' => $credentials['email'],
-            'metadata'    => ['portal' => 'citizen', 'reason' => 'invalid_credentials', 'remaining' => max(0, $remaining)],
+            'metadata'    => [
+                'portal'    => 'citizen',
+                'reason'    => 'invalid_credentials',
+                'remaining' => $failure['remaining'],
+            ],
         ]);
 
-        if ($remaining <= 0) {
-            $seconds = RateLimiter::availableIn($ipKey);
+        if ($failure['locked']) {
+            $seconds = $failure['retry_after'];
             $this->logSecurityEvent('login_locked_out', 'Login Portal Warga dikunci setelah batas percobaan tercapai.', [
                 'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'citizen', 'scope' => 'device', 'retry_after' => $seconds],
+                'metadata'    => [
+                    'portal'       => 'citizen',
+                    'scope'        => $failure['scope'],
+                    'retry_after'  => $seconds,
+                    'strike_level' => $failure['strike_level'],
+                ],
             ]);
+
+            $levelNote = $failure['strike_level'] > 1
+                ? " (Eskalasi Penguncian Tahap {$failure['strike_level']})"
+                : '';
+
             return back()->withErrors([
-                'email' => "Batas 5x percobaan salah telah tercapai! Akses login dari perangkat ini dikunci sementara selama {$seconds} detik.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
+                'email' => "Batas {$failure['max_attempts']}x percobaan salah telah tercapai! Akses login dikunci sementara selama {$seconds} detik{$levelNote}.",
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $failure['strike_level'])
+              ->onlyInput('email');
         }
 
         return back()->withErrors([
-            'email' => "Kombinasi alamat email atau kata sandi warga tidak cocok. (Sisa kesempatan perangkat: {$remaining}x).",
+            'email' => "Kombinasi alamat email atau kata sandi warga tidak cocok. (Sisa kesempatan: {$failure['remaining']}x).",
         ])->onlyInput('email');
     }
 
@@ -147,78 +213,135 @@ class AuthController extends Controller
      * PINTU 2: PETUGAS LAPANGAN EKSEKUSI (/petugas/login)
      * ========================================================================= */
 
-    public function showOfficerLogin(Request $request)
+    public function showOfficerLogin(Request $request, LoginThrottleService $throttle)
     {
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
 
-        $lockoutSeconds = $this->getLockoutSeconds($request, 'officer', 5);
-        return view('auth.officer_login', compact('lockoutSeconds'));
+        $lockout = $throttle->getDeviceLockout(
+            'officer',
+            (string) $request->ip(),
+            (int) session('lockout_seconds', 0),
+            (int) session('lockout_strike_level', 0),
+        );
+        $lockoutSeconds = $lockout['seconds'];
+        $lockoutStrikeLevel = $lockout['strike_level'];
+
+        return view('auth.officer_login', compact('lockoutSeconds', 'lockoutStrikeLevel'));
     }
 
-    public function officerLogin(Request $request)
+    public function officerLogin(Request $request, LoginThrottleService $throttle, EmailOtpService $otpService)
     {
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            TurnstileService::RESPONSE_FIELD => [new Turnstile('login_officer')],
         ], [
             'email.required'    => 'Email kedinasan petugas wajib diisi.',
             'email.email'       => 'Format email kedinasan tidak valid.',
             'password.required' => 'Kata sandi petugas wajib diisi.',
         ]);
 
-        $maxAttempts = 5;
-        $decaySeconds = 120; // 2 Menit
-        $ipKey = 'login_device|' . BlindIndex::value($request->ip()) . '|officer';
-        $accKey = 'login_acc|' . BlindIndex::email($credentials['email']) . '|officer';
+        $ip = (string) $request->ip();
 
-        if (RateLimiter::tooManyAttempts($ipKey, $maxAttempts)) {
-            $seconds = RateLimiter::availableIn($ipKey);
-            $this->logSecurityEvent('login_locked_out', 'Login Portal Petugas ditolak karena batas percobaan perangkat tercapai.', [
+        $lockout = $throttle->checkLockout('officer', $ip, $credentials['email']);
+        if ($lockout['locked']) {
+            $seconds = $lockout['retry_after'];
+            $maxAttempts = $lockout['max_attempts'];
+            $scope = $lockout['scope'];
+
+            $this->logSecurityEvent('login_locked_out', 'Login Portal Petugas ditolak karena batas percobaan tercapai.', [
                 'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'officer', 'scope' => 'device', 'retry_after' => $seconds],
+                'metadata'    => [
+                    'portal'       => 'officer',
+                    'scope'        => $scope,
+                    'retry_after'  => $seconds,
+                    'strike_level' => $lockout['strike_level'],
+                ],
             ]);
+
+            $message = $scope === 'device'
+                ? "Perangkat Anda telah melampaui {$maxAttempts}x percobaan login petugas. Akses dari perangkat ini dikunci sementara selama {$seconds} detik."
+                : "Batas percobaan login petugas untuk akun ini terlampaui. Akses ditangguhkan sementara selama {$seconds} detik.";
+
             return back()->withErrors([
-                'email' => "Perangkat Anda telah melampaui {$maxAttempts}x percobaan login petugas. Akses dari perangkat ini dikunci sementara selama {$seconds} detik.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
+                'email' => $message,
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $lockout['strike_level'])
+              ->onlyInput('email');
         }
 
-        if (RateLimiter::tooManyAttempts($accKey, $maxAttempts)) {
-            $seconds = RateLimiter::availableIn($accKey);
-            $this->logSecurityEvent('login_locked_out', 'Login Portal Petugas ditolak karena batas percobaan akun tercapai.', [
-                'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'officer', 'scope' => 'account', 'retry_after' => $seconds],
-            ]);
-            return back()->withErrors([
-                'email' => "Batas percobaan login petugas untuk akun ini terlampaui. Akses ditangguhkan sementara selama {$seconds} detik.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
-        }
-
-        $user = $this->attemptLogin($credentials['email'], $credentials['password'], $request->boolean('remember'));
+        $user = $this->verifyCredentials($credentials['email'], $credentials['password']);
 
         if ($user) {
-            // Hanya izinkan petugas operasional (atau admin)
-            if ($user->role !== 'officer' && $user->role !== 'admin') {
-                $this->logSecurityEvent('login_failed', 'Login Portal Petugas ditolak karena akun tidak memiliki peran operasional.', [
+            // Ketat: Portal Petugas hanya menerima role 'officer'.
+            // Akun 'admin' wajib masuk melalui Portal Administrator agar 2FA Google Authenticator tidak terlewati.
+            if ($user->role !== 'officer') {
+                $failure = $throttle->recordFailure('officer', $ip, $credentials['email']);
+
+                $this->logSecurityEvent('login_failed', 'Login Portal Petugas ditolak karena akun bukan petugas operasional.', [
                     'user'     => $user,
-                    'metadata' => ['portal' => 'officer', 'reason' => 'wrong_portal', 'actual_role' => $user->role],
+                    'metadata' => [
+                        'portal'      => 'officer',
+                        'reason'      => 'wrong_portal',
+                        'actual_role' => $user->role,
+                        'remaining'   => $failure['remaining'],
+                    ],
                 ]);
 
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+                if ($failure['locked']) {
+                    $seconds = $failure['retry_after'];
+                    $this->logSecurityEvent('login_locked_out', 'Login Portal Petugas dikunci setelah percobaan salah portal berulang.', [
+                        'user'     => $user,
+                        'metadata' => [
+                            'portal'       => 'officer',
+                            'scope'        => $failure['scope'],
+                            'retry_after'  => $seconds,
+                            'strike_level' => $failure['strike_level'],
+                        ],
+                    ]);
+
+                    return back()->withErrors([
+                        'email' => "Batas percobaan salah petugas telah tercapai! Akses dikunci sementara selama {$seconds} detik.",
+                    ])->with('lockout_seconds', $seconds)
+                      ->with('lockout_strike_level', $failure['strike_level'])
+                      ->onlyInput('email');
+                }
+
+                if ($user->role === 'admin') {
+                    return back()->withErrors([
+                        'email' => "Akses Ditolak: Akun Administrator wajib masuk melalui Portal Administrator dengan verifikasi Google Authenticator (2FA). (Sisa kesempatan: {$failure['remaining']}x).",
+                    ])->with('redirect_portal', [
+                        'name' => 'Portal Administrator Sistem',
+                        'url'  => route('admin.login'),
+                    ])->onlyInput('email');
+                }
 
                 return back()->withErrors([
-                    'email' => 'Akses Ditolak: Akun Warga Pelapor tidak diizinkan masuk melalui Portal Operasional Petugas.',
+                    'email' => "Akses Ditolak: Akun Warga Pelapor tidak diizinkan masuk melalui Portal Operasional Petugas. (Sisa kesempatan: {$failure['remaining']}x).",
                 ])->with('redirect_portal', [
                     'name' => 'Portal Masuk Warga',
                     'url'  => route('login'),
                 ])->onlyInput('email');
             }
 
-            RateLimiter::clear($ipKey);
-            RateLimiter::clear($accKey);
+            $throttle->clear('officer', $ip, $credentials['email']);
+
+            // Lapisan Keamanan Kedua: Verifikasi OTP 6-digit via Email (Gmail)
+            if ($otpService->isLoginOtpEnabledFor('officer')) {
+                return $this->initiateLoginOtpChallenge(
+                    request: $request,
+                    otpService: $otpService,
+                    user: $user,
+                    portal: 'officer',
+                    purpose: EmailOtpService::PURPOSE_LOGIN_OFFICER,
+                    targetUrl: route('officer.index'),
+                    remember: $request->boolean('remember'),
+                );
+            }
+
+            Auth::login($user, $request->boolean('remember'));
             $this->establishUserSession($request, $user);
             $this->logSecurityEvent('login_success', 'Login berhasil pada Portal Petugas.', [
                 'user'     => $user,
@@ -234,28 +357,42 @@ class AuthController extends Controller
             );
         }
 
-        RateLimiter::hit($ipKey, $decaySeconds);
-        RateLimiter::hit($accKey, $decaySeconds);
-        $remaining = RateLimiter::remaining($ipKey, $maxAttempts);
+        $failure = $throttle->recordFailure('officer', $ip, $credentials['email']);
 
         $this->logSecurityEvent('login_failed', 'Percobaan login gagal pada Portal Petugas.', [
             'actor_email' => $credentials['email'],
-            'metadata'    => ['portal' => 'officer', 'reason' => 'invalid_credentials', 'remaining' => max(0, $remaining)],
+            'metadata'    => [
+                'portal'    => 'officer',
+                'reason'    => 'invalid_credentials',
+                'remaining' => $failure['remaining'],
+            ],
         ]);
 
-        if ($remaining <= 0) {
-            $seconds = RateLimiter::availableIn($ipKey);
+        if ($failure['locked']) {
+            $seconds = $failure['retry_after'];
             $this->logSecurityEvent('login_locked_out', 'Login Portal Petugas dikunci setelah batas percobaan tercapai.', [
                 'actor_email' => $credentials['email'],
-                'metadata'    => ['portal' => 'officer', 'scope' => 'device', 'retry_after' => $seconds],
+                'metadata'    => [
+                    'portal'       => 'officer',
+                    'scope'        => $failure['scope'],
+                    'retry_after'  => $seconds,
+                    'strike_level' => $failure['strike_level'],
+                ],
             ]);
+
+            $levelNote = $failure['strike_level'] > 1
+                ? " (Eskalasi Penguncian Tahap {$failure['strike_level']})"
+                : '';
+
             return back()->withErrors([
-                'email' => "Batas 5x percobaan salah petugas telah tercapai! Akses dikunci sementara selama {$seconds} detik.",
-            ])->with('lockout_seconds', $seconds)->onlyInput('email');
+                'email' => "Batas {$failure['max_attempts']}x percobaan salah petugas telah tercapai! Akses dikunci sementara selama {$seconds} detik{$levelNote}.",
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $failure['strike_level'])
+              ->onlyInput('email');
         }
 
         return back()->withErrors([
-            'email' => "Kredensial petugas tidak terdaftar atau kata sandi salah. (Sisa kesempatan perangkat: {$remaining}x).",
+            'email' => "Kredensial petugas tidak terdaftar atau kata sandi salah. (Sisa kesempatan: {$failure['remaining']}x).",
         ])->onlyInput('email');
     }
 
@@ -278,6 +415,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
+            TurnstileService::RESPONSE_FIELD => [new Turnstile('login_admin')],
         ], [
             'email.required'    => 'Akun administrator wajib diisi.',
             'password.required' => 'Kata sandi keamanan wajib diisi.',
@@ -663,21 +801,385 @@ class AuthController extends Controller
     }
 
     /* =========================================================================
+     * VERIFIKASI OTP EMAIL (GMAIL / SMTP) KHUSUS WARGA & PETUGAS
+     * ========================================================================= */
+
+    public function showOtpChallenge(Request $request, EmailOtpService $otpService, LoginThrottleService $throttle)
+    {
+        $pending = $this->resolvePendingOtpSession($request);
+        if (!$pending) {
+            return redirect()->route('login')
+                ->with('warning', 'Sesi verifikasi OTP tidak ditemukan atau telah berakhir. Silakan ulangi proses masuk.');
+        }
+
+        $otp = LoginOtp::find($pending['otp_id']);
+        if (!$otp) {
+            $this->clearPendingOtpSession($request);
+
+            return redirect($this->pendingBackUrl($pending))
+                ->with('warning', 'Data verifikasi OTP tidak lagi tersedia. Silakan masuk kembali.');
+        }
+
+        $lockout = $throttle->getDeviceLockout(
+            'otp',
+            (string) $request->ip(),
+            (int) session('lockout_seconds', 0),
+            (int) session('lockout_strike_level', 0),
+        );
+
+        $maxResends = max(0, (int) config('auth_security.otp.max_resends', 3));
+        $cooldownSeconds = max(10, (int) config('auth_security.otp.resend_cooldown_seconds', 60));
+
+        return view('auth.otp_challenge', [
+            'portal'             => $pending['portal'],
+            'type'               => $pending['type'],
+            'purposeLabel'       => $otpService->purposeLabel($pending['purpose']),
+            'maskedEmail'        => $otpService->maskEmail($pending['email']),
+            'expiresIn'          => $otp->expiresInSeconds(),
+            'resendCooldown'     => $otp->resendAvailableIn($cooldownSeconds),
+            'remainingResends'   => max(0, $maxResends - $otp->resend_count),
+            'maxResends'         => $maxResends,
+            'remainingAttempts'  => $otp->remainingAttempts(),
+            'lockoutSeconds'     => $lockout['seconds'],
+            'lockoutStrikeLevel' => $lockout['strike_level'],
+            'backUrl'            => $this->pendingBackUrl($pending),
+        ]);
+    }
+
+    public function verifyOtp(Request $request, EmailOtpService $otpService, LoginThrottleService $throttle)
+    {
+        $pending = $this->resolvePendingOtpSession($request);
+        if (!$pending) {
+            return redirect()->route('login')
+                ->with('warning', 'Sesi verifikasi OTP telah berakhir. Silakan masuk kembali.');
+        }
+
+        $ip = (string) $request->ip();
+        $email = (string) $pending['email'];
+        $portal = (string) $pending['portal'];
+        $purpose = (string) $pending['purpose'];
+        $userForLog = !empty($pending['user_id']) ? User::find($pending['user_id']) : null;
+
+        $lockout = $throttle->checkLockout('otp', $ip, $email);
+        if ($lockout['locked']) {
+            $seconds = $lockout['retry_after'];
+            $this->logSecurityEvent('otp_locked_out', 'Verifikasi OTP Email dibekukan karena terlalu banyak percobaan salah.', [
+                'user'        => $userForLog,
+                'actor_email' => $email,
+                'metadata'    => [
+                    'portal'       => $portal,
+                    'purpose'      => $purpose,
+                    'scope'        => $lockout['scope'],
+                    'retry_after'  => $seconds,
+                    'strike_level' => $lockout['strike_level'],
+                ],
+            ]);
+
+            return back()->withErrors([
+                'code' => "Terlalu banyak percobaan kode OTP yang salah. Verifikasi dibekukan sementara selama {$seconds} detik.",
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $lockout['strike_level']);
+        }
+
+        $request->validate([
+            'code' => ['required', 'string'],
+        ], [
+            'code.required' => 'Kode OTP 6-digit wajib diisi.',
+        ]);
+
+        $otp = LoginOtp::find($pending['otp_id']);
+        if (!$otp) {
+            $this->clearPendingOtpSession($request);
+
+            return redirect($this->pendingBackUrl($pending))
+                ->with('error', 'Kode OTP tidak ditemukan. Silakan ulangi proses autentikasi.');
+        }
+
+        $result = $otpService->verify($otp, $email, $purpose, (string) $request->input('code'));
+
+        if (!$result['ok']) {
+            $reason = $result['reason'] ?? 'invalid_code';
+
+            if ($reason === 'expired') {
+                $this->logSecurityEvent('otp_failed', 'Kode OTP Email ditolak karena telah kedaluwarsa.', [
+                    'user'        => $userForLog,
+                    'actor_email' => $email,
+                    'metadata'    => ['portal' => $portal, 'purpose' => $purpose, 'reason' => 'expired'],
+                ]);
+
+                return back()->withErrors([
+                    'code' => 'Kode OTP telah kedaluwarsa. Silakan klik "Kirim Ulang Kode OTP" untuk menerima kode baru di email Anda.',
+                ]);
+            }
+
+            if ($reason === 'already_used') {
+                $this->logSecurityEvent('otp_failed', 'Kode OTP Email ditolak karena sudah pernah digunakan atau digantikan.', [
+                    'user'        => $userForLog,
+                    'actor_email' => $email,
+                    'metadata'    => ['portal' => $portal, 'purpose' => $purpose, 'reason' => 'already_used'],
+                ]);
+
+                return back()->withErrors([
+                    'code' => 'Kode OTP ini sudah digunakan atau digantikan kode baru. Silakan gunakan kode terbaru atau kirim ulang OTP.',
+                ]);
+            }
+
+            $failure = $throttle->recordFailure('otp', $ip, $email);
+            $effectiveRemaining = min($failure['remaining'], (int) ($result['remaining'] ?? 0));
+
+            $this->logSecurityEvent('otp_failed', 'Verifikasi kode OTP Email gagal.', [
+                'user'        => $userForLog,
+                'actor_email' => $email,
+                'metadata'    => [
+                    'portal'    => $portal,
+                    'purpose'   => $purpose,
+                    'reason'    => $reason,
+                    'remaining' => max(0, $effectiveRemaining),
+                ],
+            ]);
+
+            if ($failure['locked']) {
+                $seconds = $failure['retry_after'];
+                $this->logSecurityEvent('otp_locked_out', 'Verifikasi OTP Email dikunci setelah batas percobaan salah tercapai.', [
+                    'user'        => $userForLog,
+                    'actor_email' => $email,
+                    'metadata'    => [
+                        'portal'       => $portal,
+                        'purpose'      => $purpose,
+                        'scope'        => $failure['scope'],
+                        'retry_after'  => $seconds,
+                        'strike_level' => $failure['strike_level'],
+                    ],
+                ]);
+
+                $levelNote = $failure['strike_level'] > 1
+                    ? " (Eskalasi Penguncian Tahap {$failure['strike_level']})"
+                    : '';
+
+                return back()->withErrors([
+                    'code' => "Batas {$failure['max_attempts']}x kesalahan kode OTP tercapai. Verifikasi dibekukan selama {$seconds} detik{$levelNote}.",
+                ])->with('lockout_seconds', $seconds)
+                  ->with('lockout_strike_level', $failure['strike_level']);
+            }
+
+            if ($reason === 'exhausted') {
+                return back()->withErrors([
+                    'code' => 'Batas percobaan untuk kode OTP ini telah habis. Silakan kirim ulang kode baru atau ulangi proses masuk.',
+                ]);
+            }
+
+            return back()->withErrors([
+                'code' => "Kode OTP 6-digit tidak cocok. (Sisa kesempatan: {$effectiveRemaining}x).",
+            ]);
+        }
+
+        // Verifikasi OTP berhasil
+        $throttle->clear('otp', $ip, $email);
+        $this->clearPendingOtpSession($request);
+
+        if ($pending['type'] === 'register') {
+            if (User::where('email_hash', BlindIndex::email($email))->exists()) {
+                return redirect()->route('login')
+                    ->with('info', 'Alamat email ini sudah terdaftar. Silakan masuk menggunakan akun Anda.');
+            }
+
+            $user = User::create([
+                'name'     => $pending['name'],
+                'email'    => $email,
+                'phone'    => $pending['phone'],
+                'role'     => 'citizen',
+                'password' => $pending['password_hash'],
+            ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->acceptTerms($request->ip(), $request->userAgent());
+
+            $this->logSecurityEvent('otp_verified', 'Verifikasi OTP Email pendaftaran akun warga berhasil.', [
+                'user'     => $user,
+                'metadata' => ['portal' => 'citizen', 'purpose' => $purpose],
+            ]);
+
+            $this->logSecurityEvent('terms_accepted', 'Pengguna baru menyetujui Syarat & Ketentuan saat pendaftaran.', [
+                'user'     => $user,
+                'metadata' => ['source' => 'registration', 'version' => config('terms.current_version', '1.0')],
+            ]);
+
+            Auth::login($user);
+            $this->establishUserSession($request, $user);
+            $this->logSecurityEvent('login_success', 'Pendaftaran akun warga terverifikasi OTP dan sesi login dibuat.', [
+                'user'     => $user,
+                'metadata' => ['portal' => 'citizen', 'registration' => true, 'method' => 'email_otp'],
+            ]);
+
+            $targetUrl = $pending['target_url'] ?? route('reports.create');
+
+            return redirect($targetUrl)
+                ->with('success', 'Email berhasil diverifikasi dengan OTP dan pendaftaran akun warga selesai. Anda kini dapat mengajukan pengaduan resmi.');
+        }
+
+        // Alur Login Warga atau Petugas
+        $user = User::find($pending['user_id']);
+        if (!$user || $user->role !== $portal) {
+            return redirect($this->pendingBackUrl($pending))
+                ->with('error', 'Status akun telah berubah. Silakan masuk kembali.');
+        }
+
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
+
+        Auth::login($user, (bool) ($pending['remember'] ?? false));
+        $this->establishUserSession($request, $user);
+
+        $this->logSecurityEvent('otp_verified', 'Verifikasi OTP Email login berhasil.', [
+            'user'     => $user,
+            'metadata' => ['portal' => $portal, 'purpose' => $purpose],
+        ]);
+
+        $portalTitle = $portal === 'officer' ? 'Portal Petugas' : 'Portal Warga';
+        $this->logSecurityEvent('login_success', "Login berhasil pada {$portalTitle} setelah verifikasi OTP Email.", [
+            'user'     => $user,
+            'metadata' => ['portal' => $portal, 'method' => 'email_otp'],
+        ]);
+
+        $targetUrl = $pending['target_url'] ?? ($portal === 'officer' ? route('officer.index') : route('home'));
+        $flashMessage = $portal === 'officer'
+            ? "OTP terverifikasi. Selamat bertugas, {$user->name}. Ruang Operasi Penanganan Lapangan siap digunakan."
+            : (($targetUrl !== route('home'))
+                ? "OTP terverifikasi. Selamat datang kembali, {$user->name}. Anda telah berhasil masuk."
+                : "OTP terverifikasi. Selamat datang kembali, {$user->name}. Anda telah berhasil masuk ke Portal Warga.");
+
+        return $this->completeAuthenticatedRedirect($request, $user, $targetUrl, 'success', $flashMessage);
+    }
+
+    public function resendOtp(Request $request, EmailOtpService $otpService, LoginThrottleService $throttle)
+    {
+        $pending = $this->resolvePendingOtpSession($request);
+        if (!$pending) {
+            return redirect()->route('login')
+                ->with('warning', 'Sesi verifikasi OTP telah berakhir. Silakan ulangi proses masuk.');
+        }
+
+        $ip = (string) $request->ip();
+        $email = (string) $pending['email'];
+        $portal = (string) $pending['portal'];
+        $purpose = (string) $pending['purpose'];
+        $user = !empty($pending['user_id']) ? User::find($pending['user_id']) : null;
+
+        $lockout = $throttle->checkLockout('otp', $ip, $email);
+        if ($lockout['locked']) {
+            return back()->withErrors([
+                'code' => "Verifikasi OTP sedang dibekukan sementara selama {$lockout['retry_after']} detik.",
+            ])->with('lockout_seconds', $lockout['retry_after'])
+              ->with('lockout_strike_level', $lockout['strike_level']);
+        }
+
+        $currentOtp = LoginOtp::find($pending['otp_id']);
+        if (!$currentOtp) {
+            $this->clearPendingOtpSession($request);
+
+            return redirect($this->pendingBackUrl($pending))
+                ->with('error', 'Data OTP tidak ditemukan. Silakan masuk kembali.');
+        }
+
+        try {
+            $result = $otpService->resend(
+                currentOtp: $currentOtp,
+                email: $email,
+                user: $user,
+                recipientName: $pending['name'] ?? $user?->name,
+                ip: $ip,
+            );
+        } catch (OtpDeliveryException $e) {
+            $this->logSecurityEvent('otp_send_failed', 'Pengiriman ulang OTP Email gagal.', [
+                'user'        => $user,
+                'actor_email' => $email,
+                'metadata'    => ['portal' => $portal, 'purpose' => $purpose, 'action' => 'resend'],
+            ]);
+
+            return back()->withErrors(['code' => $e->getMessage()]);
+        }
+
+        if (!$result['ok']) {
+            if (($result['reason'] ?? '') === 'max_resends') {
+                return back()->withErrors([
+                    'code' => 'Batas maksimal pengiriman ulang kode OTP telah tercapai. Silakan ulangi proses masuk dari awal.',
+                ]);
+            }
+
+            $wait = (int) ($result['retry_after'] ?? 60);
+
+            return back()->withErrors([
+                'code' => "Mohon tunggu {$wait} detik sebelum meminta pengiriman ulang kode OTP.",
+            ]);
+        }
+
+        /** @var LoginOtp $newOtp */
+        $newOtp = $result['otp'];
+        $pending['otp_id'] = $newOtp->id;
+        $pending['issued_at'] = now()->timestamp;
+        $request->session()->put('otp:pending', $pending);
+
+        $this->logSecurityEvent('otp_resent', 'Kode OTP Email baru dikirim ulang ke alamat email pengguna.', [
+            'user'        => $user,
+            'actor_email' => $email,
+            'metadata'    => [
+                'portal'       => $portal,
+                'purpose'      => $purpose,
+                'resend_count' => $newOtp->resend_count,
+            ],
+        ]);
+
+        return redirect()->route('auth.otp.challenge')
+            ->with('success', "Kode OTP baru telah dikirim ke email Anda ({$otpService->maskEmail($email)}). Kode lama tidak lagi berlaku.");
+    }
+
+    /* =========================================================================
      * REGISTRASI & LOGOUT
      * ========================================================================= */
 
-    public function showRegister(Request $request)
+    public function showRegister(Request $request, LoginThrottleService $throttle)
     {
         if (Auth::check()) {
             return redirect()->route('home');
         }
 
         $redirect = $request->query('redirect', route('reports.create'));
-        return view('auth.register', compact('redirect'));
+        $lockout = $throttle->getDeviceLockout(
+            'register',
+            (string) $request->ip(),
+            (int) session('lockout_seconds', 0),
+            (int) session('lockout_strike_level', 0),
+        );
+        $lockoutSeconds = $lockout['seconds'];
+        $lockoutStrikeLevel = $lockout['strike_level'];
+
+        return view('auth.register', compact('redirect', 'lockoutSeconds', 'lockoutStrikeLevel'));
     }
 
-    public function register(Request $request)
+    public function register(Request $request, LoginThrottleService $throttle, EmailOtpService $otpService)
     {
+        $ip = (string) $request->ip();
+        $lockout = $throttle->checkLockout('register', $ip);
+
+        if ($lockout['locked']) {
+            $seconds = $lockout['retry_after'];
+            $this->logSecurityEvent('login_locked_out', 'Pendaftaran akun warga ditolak karena batas percobaan perangkat tercapai.', [
+                'actor_email' => (string) $request->input('email', ''),
+                'metadata'    => [
+                    'portal'       => 'register',
+                    'scope'        => $lockout['scope'],
+                    'retry_after'  => $seconds,
+                    'strike_level' => $lockout['strike_level'],
+                ],
+            ]);
+
+            return back()->withErrors([
+                'email' => "Terlalu banyak percobaan pendaftaran dari perangkat ini. Silakan coba lagi dalam {$seconds} detik.",
+            ])->with('lockout_seconds', $seconds)
+              ->with('lockout_strike_level', $lockout['strike_level'])
+              ->exceptInput('password', 'password_confirmation');
+        }
+
         $validated = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
             'email'            => [
@@ -694,6 +1196,7 @@ class AuthController extends Controller
             'phone'            => ['required', 'string', 'max:30'],
             'password'         => ['required', 'string', 'min:6', 'confirmed'],
             'terms'            => ['accepted'],
+            TurnstileService::RESPONSE_FIELD => [new Turnstile('register')],
         ], [
             'name.required'      => 'Nama lengkap wajib diisi.',
             'email.required'     => 'Alamat email wajib diisi.',
@@ -703,6 +1206,56 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
             'terms.accepted'     => 'Anda wajib membaca dan menyetujui Syarat & Ketentuan serta Kebijakan Privasi.',
         ]);
+
+        // Catat upaya pendaftaran agar tidak dapat disalahgunakan untuk spam OTP / registrasi massal
+        $throttle->recordFailure('register', $ip);
+
+        $redirect = $request->input('redirect', route('reports.create'));
+        if (!filter_var($redirect, FILTER_VALIDATE_URL) || !Str::startsWith($redirect, url('/'))) {
+            $redirect = route('reports.create');
+        }
+
+        if ($otpService->isRegisterOtpEnabled()) {
+            try {
+                $otp = $otpService->issue(
+                    email: $validated['email'],
+                    purpose: EmailOtpService::PURPOSE_REGISTER,
+                    user: null,
+                    recipientName: $validated['name'],
+                    ip: $ip,
+                );
+            } catch (OtpDeliveryException $e) {
+                $this->logSecurityEvent('otp_send_failed', 'Pengiriman OTP Email saat pendaftaran warga gagal.', [
+                    'actor_email' => $validated['email'],
+                    'metadata'    => ['portal' => 'citizen', 'purpose' => EmailOtpService::PURPOSE_REGISTER],
+                ]);
+
+                return back()->withErrors([
+                    'email' => $e->getMessage(),
+                ])->exceptInput('password', 'password_confirmation');
+            }
+
+            $request->session()->put('otp:pending', [
+                'type'          => 'register',
+                'portal'        => 'citizen',
+                'purpose'       => EmailOtpService::PURPOSE_REGISTER,
+                'otp_id'        => $otp->id,
+                'email'         => $validated['email'],
+                'name'          => $validated['name'],
+                'phone'         => $validated['phone'],
+                'password_hash' => Hash::make($validated['password']),
+                'target_url'    => $redirect,
+                'issued_at'     => now()->timestamp,
+            ]);
+
+            $this->logSecurityEvent('otp_sent', 'Kode OTP Email dikirim untuk verifikasi pendaftaran akun warga.', [
+                'actor_email' => $validated['email'],
+                'metadata'    => ['portal' => 'citizen', 'purpose' => EmailOtpService::PURPOSE_REGISTER],
+            ]);
+
+            return redirect()->route('auth.otp.challenge')
+                ->with('info', "Kode OTP 6-digit telah dikirim ke email Anda ({$otpService->maskEmail($validated['email'])}). Masukkan kode tersebut untuk menyelesaikan pendaftaran.");
+        }
 
         $user = User::create([
             'name'     => $validated['name'],
@@ -725,11 +1278,6 @@ class AuthController extends Controller
             'user'     => $user,
             'metadata' => ['portal' => 'citizen', 'registration' => true],
         ]);
-
-        $redirect = $request->input('redirect', route('reports.create'));
-        if (!filter_var($redirect, FILTER_VALIDATE_URL) || !Str::startsWith($redirect, url('/'))) {
-            $redirect = route('reports.create');
-        }
 
         return redirect($redirect)->with('success', 'Pendaftaran akun warga berhasil dan persetujuan ketentuan telah dicatat. Anda kini dapat mengajukan pengaduan resmi.');
     }
@@ -835,9 +1383,9 @@ class AuthController extends Controller
     }
 
     /**
-     * Authenticate against the blind-indexed email column and verify the password hash.
+     * Verifikasi email (via blind index) dan kata sandi tanpa langsung membuat sesi login.
      */
-    protected function attemptLogin(string $email, string $password, bool $remember): ?User
+    protected function verifyCredentials(string $email, string $password): ?User
     {
         $user = User::where('email_hash', BlindIndex::email($email))->first();
 
@@ -845,9 +1393,96 @@ class AuthController extends Controller
             return null;
         }
 
-        Auth::login($user, $remember);
-
         return $user;
+    }
+
+    /**
+     * Terbitkan tantangan Email OTP untuk login Warga atau Petugas.
+     */
+    protected function initiateLoginOtpChallenge(
+        Request $request,
+        EmailOtpService $otpService,
+        User $user,
+        string $portal,
+        string $purpose,
+        string $targetUrl,
+        bool $remember = false
+    ) {
+        try {
+            $otp = $otpService->issue(
+                email: $user->email,
+                purpose: $purpose,
+                user: $user,
+                recipientName: $user->name,
+                ip: $request->ip(),
+            );
+        } catch (OtpDeliveryException $e) {
+            $this->logSecurityEvent('otp_send_failed', 'Pengiriman OTP Email login gagal.', [
+                'user'     => $user,
+                'metadata' => ['portal' => $portal, 'purpose' => $purpose],
+            ]);
+
+            return back()->withErrors([
+                'email' => $e->getMessage(),
+            ])->onlyInput('email');
+        }
+
+        $request->session()->put('otp:pending', [
+            'type'       => 'login',
+            'portal'     => $portal,
+            'purpose'    => $purpose,
+            'otp_id'     => $otp->id,
+            'user_id'    => $user->id,
+            'email'      => $user->email,
+            'name'       => $user->name,
+            'remember'   => $remember,
+            'target_url' => $targetUrl,
+            'issued_at'  => now()->timestamp,
+        ]);
+
+        $portalTitle = $portal === 'officer' ? 'Portal Petugas' : 'Portal Warga';
+        $this->logSecurityEvent('otp_sent', "Kode OTP Email dikirim untuk verifikasi login {$portalTitle}.", [
+            'user'     => $user,
+            'metadata' => ['portal' => $portal, 'purpose' => $purpose],
+        ]);
+
+        return redirect()->route('auth.otp.challenge')
+            ->with('info', "Kata sandi terverifikasi. Kode OTP 6-digit telah dikirim ke email Anda ({$otpService->maskEmail($user->email)}).");
+    }
+
+    protected function resolvePendingOtpSession(Request $request): ?array
+    {
+        $pending = $request->session()->get('otp:pending');
+        if (!is_array($pending) || empty($pending['otp_id']) || empty($pending['email']) || empty($pending['purpose'])) {
+            return null;
+        }
+
+        $ttl = max(60, (int) config('auth_security.otp.challenge_session_ttl_seconds', 600));
+        $issuedAt = (int) ($pending['issued_at'] ?? 0);
+
+        if ($issuedAt <= 0 || (now()->timestamp - $issuedAt) > $ttl) {
+            $this->clearPendingOtpSession($request);
+
+            return null;
+        }
+
+        return $pending;
+    }
+
+    protected function clearPendingOtpSession(Request $request): void
+    {
+        $request->session()->forget('otp:pending');
+    }
+
+    protected function pendingBackUrl(array $pending): string
+    {
+        if (($pending['type'] ?? '') === 'register') {
+            return route('register');
+        }
+
+        return ($pending['portal'] ?? 'citizen') === 'officer'
+            ? route('officer.login')
+            : route('login');
     }
 
     protected function logSecurityEvent(string $event, string $description, array $options = []): void

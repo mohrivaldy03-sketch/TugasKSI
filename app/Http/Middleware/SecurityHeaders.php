@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
+use App\Services\TurnstileService;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -48,20 +49,28 @@ class SecurityHeaders
 
     private function contentSecurityPolicy(string $nonce): string
     {
+        $turnstileActive = app(TurnstileService::class)->isActive();
+        $turnstileOrigin = 'https://challenges.cloudflare.com';
+
         $policy = [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'",
+            "script-src 'self' 'nonce-{$nonce}'" . ($turnstileActive ? " {$turnstileOrigin}" : ''),
             "script-src-attr 'unsafe-inline'",
             "style-src 'self' 'nonce-{$nonce}'",
             "style-src-attr 'unsafe-inline'",
             "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://api.qrserver.com",
             "font-src 'self' data:",
-            "connect-src 'self'",
-            "frame-ancestors 'self'",
+            "connect-src 'self'" . ($turnstileActive ? " {$turnstileOrigin}" : ''),
             "base-uri 'self'",
             "form-action 'self'",
             "object-src 'none'",
         ];
+
+        if ($turnstileActive) {
+            $policy[] = "frame-src {$turnstileOrigin}";
+        }
+
+        $policy[] = "frame-ancestors 'self'";
 
         return implode('; ', $policy);
     }

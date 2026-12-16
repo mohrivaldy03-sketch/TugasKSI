@@ -39,10 +39,10 @@ Sistem ini memfasilitasi peran serta masyarakat dalam menjaga kelestarian lingku
 
 ## 🛠️ Persyaratan Sistem & Spesifikasi
 
-- **PHP**: Versi 8.2+ (Laragon terkonfigurasi dengan PHP 8.2.34)
+- **PHP**: Versi 8.6+ (terisolasi pada PHP 8.6.0 khusus project `web KSI`, tanpa mengubah PHP global Laragon)
 - **Database**: MySQL 8.0+ via Laragon (`lapor_lingkungan`)
 - **Composer**: Versi 2.8+
-- **Framework**: Laravel 11.x
+- **Framework**: Laravel 13.x
 
 ---
 
@@ -157,6 +157,7 @@ Autentikasi & Akses
 - Middleware role (CheckRole) & terms di semua route sensitif; pengecekan peran ganda di controller.
 - Brute-force lockout per IP dan per akun: warga 5x/60s, petugas 5x/120s, admin 3x/300s.
 - 2FA TOTP wajib untuk admin, secret & recovery code terenkripsi, anti-replay 60 detik, kode pemulihan sekali pakai, lockout 2FA 5x/3menit & recovery 3x/5menit.
+- CAPTCHA Cloudflare Turnstile di 3 portal login, registrasi warga, dan form buat laporan; verifikasi token di server (siteverify, fail-closed), cek action & hostname opsional, token sekali pakai, widget mengikuti CSP ketat (tanpa bypass unsafe-inline).
 Sesi
 - Single active session (1 akun = 1 perangkat), sesi lama otomatis diputus.
 - Idle timeout (default 15 menit, .env 60 menit) + heartbeat + modal peringatan.
@@ -175,8 +176,8 @@ Lainnya
 - CSRF Laravel default, validasi input, upload bukti dibatasi image (jpeg/png/webp, maks 5MB), strip_tags pesan (anti-XSS), escape Blade.
 - Admin tidak bisa ubah role/hapus akunnya sendiri; kategori terpakai tidak bisa dihapus.
 - APP_DEBUG=false, APP_KEY + BLIND_INDEX_KEY terpisah di .env.
-- Ada test keamanan: PortalSystemTest, SessionManagementTest, TermsAndConditionsTest.
-Belum ada (celah): security headers/CSP & HSTS, paksa HTTPS, verifikasi email, reset password, CAPTCHA, whitelist IP admin, kebijakan password masih minimal 6 karakter, LOG_LEVEL=debug.
+- Ada test keamanan: PortalSystemTest, SessionManagementTest, TermsAndConditionsTest, OtpAndLoginSecurityTest, SecurityHeadersTest, TurnstileSecurityTest.
+Belum ada (celah): paksa HTTPS/HSTS di server, verifikasi email (sudah via OTP), reset password, whitelist IP admin, kebijakan password masih minimal 6 karakter, LOG_LEVEL=debug.
 
 KEAMANAN DATABASE
 Fitur keamanan DB	Fungsi	Status

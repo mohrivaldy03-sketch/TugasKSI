@@ -6,16 +6,20 @@ use App\Models\User;
 use App\Services\TwoFactorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\InteractsWithEmailOtp;
 use Tests\TestCase;
 
 class SessionManagementTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithEmailOtp;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
+        Mail::fake();
     }
 
     protected function createVerifiedCitizen(string $email = 'citizen.session@example.com'): User
@@ -36,12 +40,13 @@ class SessionManagementTest extends TestCase
     {
         $user = $this->createVerifiedCitizen();
 
-        // Browser 1 login
+        // Browser 1 login (dengan verifikasi OTP Email)
         $res1 = $this->post('/login', [
             'email'    => $user->email,
             'password' => 'password123',
         ]);
-        $res1->assertRedirect(route('home'));
+        $res1->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp($user->email)->assertRedirect(route('home'));
         $token1 = session('active_session_token');
         $this->assertNotEmpty($token1);
         $this->assertEquals($token1, $user->fresh()->active_session_id);
@@ -54,7 +59,8 @@ class SessionManagementTest extends TestCase
             'email'    => $user->email,
             'password' => 'password123',
         ]);
-        $res2->assertRedirect(route('home'));
+        $res2->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp($user->email)->assertRedirect(route('home'));
         $token2 = session('active_session_token');
         $this->assertNotEmpty($token2);
         $this->assertNotEquals($token1, $token2);
@@ -184,7 +190,8 @@ class SessionManagementTest extends TestCase
         $this->post('/petugas/login', [
             'email'    => $officer->email,
             'password' => 'officerpass123',
-        ])->assertRedirect(route('officer.index'));
+        ])->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp($officer->email)->assertRedirect(route('officer.index'));
 
         $officerToken = session('active_session_token');
         $this->assertNotEmpty($officerToken);

@@ -1,0 +1,9 @@
+# Nmap 7.99 scan initiated Tue Dec 15 06:21:11 2026 as: /usr/lib/nmap/nmap -oN /home/kali/praktikum/nmap_localhost.txt 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.0000030s latency).
+Not shown: 998 closed tcp ports (reset)
+PORT     STATE SERVICE
+22/tcp   open  ssh
+8000/tcp open  http-alt
+
+# Nmap done at Tue Dec 15 06:21:11 2026 -- 1 IP address (1 host up) scanned in 0.10 seconds

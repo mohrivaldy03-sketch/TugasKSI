@@ -8,7 +8,9 @@ use App\Models\ReportTimeline;
 use App\Models\ReportSupport;
 use App\Models\ReportMessage;
 use App\Models\AuditUnmaskLog;
+use App\Rules\Turnstile;
 use App\Services\ActivityLogger;
+use App\Services\TurnstileService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -34,6 +36,7 @@ class ReportController extends Controller
             'is_anonymous' => ['nullable', 'boolean'],
             'agreement'    => ['accepted'],
             'photo'        => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
+            TurnstileService::RESPONSE_FIELD => [new Turnstile('create_report')],
         ], [
             'title.required'       => 'Judul pengaduan wajib diisi.',
             'category_id.required' => 'Silakan pilih klasifikasi kategori masalah.',

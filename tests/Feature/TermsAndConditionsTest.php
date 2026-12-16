@@ -6,16 +6,20 @@ use App\Models\User;
 use App\Services\TwoFactorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Tests\Concerns\InteractsWithEmailOtp;
 use Tests\TestCase;
 
 class TermsAndConditionsTest extends TestCase
 {
     use RefreshDatabase;
+    use InteractsWithEmailOtp;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
+        Mail::fake();
     }
 
     public function test_public_terms_and_privacy_pages_load_successfully()
@@ -45,7 +49,7 @@ class TermsAndConditionsTest extends TestCase
         $failRes->assertSessionHasErrors('terms');
         $this->assertDatabaseMissing('users', ['email' => 'rina@example.com']);
 
-        // 2. Registrasi dengan mencentang terms berhasil & tercatat di audit
+        // 2. Registrasi dengan mencentang terms -> verifikasi OTP Email -> berhasil & tercatat di audit
         $okRes = $this->post('/register', [
             'name'                  => 'Rina Kusuma',
             'email'                 => 'rina@example.com',
@@ -54,7 +58,8 @@ class TermsAndConditionsTest extends TestCase
             'password_confirmation' => 'secret123',
             'terms'                 => '1',
         ]);
-        $okRes->assertRedirect(route('reports.create'));
+        $okRes->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp('rina@example.com')->assertRedirect(route('reports.create'));
         $this->assertAuthenticated();
 
         $user = User::where('email_hash', \App\Services\BlindIndex::email('rina@example.com'))->first();
@@ -80,12 +85,13 @@ class TermsAndConditionsTest extends TestCase
             'password' => Hash::make('password123'),
         ]);
 
-        // Login mengarahkan ke gerbang persetujuan T&C
+        // Login -> verifikasi OTP Email -> mengarahkan ke gerbang persetujuan T&C
         $loginRes = $this->post('/login', [
             'email'    => 'wargalama@example.com',
             'password' => 'password123',
         ]);
-        $loginRes->assertRedirect(route('terms.consent'));
+        $loginRes->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp('wargalama@example.com')->assertRedirect(route('terms.consent'));
         $this->assertAuthenticatedAs($citizen);
 
         // Akses rute terproteksi warga dicegat ke /persetujuan-ketentuan
@@ -123,13 +129,14 @@ class TermsAndConditionsTest extends TestCase
         $officer = User::where('email_hash', \App\Services\BlindIndex::email('petugasbaru@lapor.go.id'))->first();
         $this->assertFalse($officer->hasAcceptedCurrentTerms());
 
-        // Petugas login lewat Pintu 2 -> diarahkan ke halaman Pakta Integritas Petugas
+        // Petugas login lewat Pintu 2 -> verifikasi OTP Email -> diarahkan ke halaman Pakta Integritas Petugas
         $this->post('/logout');
         $loginRes = $this->post('/petugas/login', [
             'email'    => 'petugasbaru@lapor.go.id',
             'password' => 'petugas123',
         ]);
-        $loginRes->assertRedirect(route('terms.consent'));
+        $loginRes->assertRedirect(route('auth.otp.challenge'));
+        $this->completeEmailOtp('petugasbaru@lapor.go.id')->assertRedirect(route('terms.consent'));
 
         // Halaman consent menampilkan Pakta Integritas Petugas
         $consentPage = $this->get(route('terms.consent'));
